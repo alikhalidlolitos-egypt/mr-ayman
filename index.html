@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <canvas id="bouncingLettersCanvas"></canvas>
 
   <header class="floating-nav">
     <a href="#top" class="nav-logo">MR. AYMAN</a>
@@ -18,7 +19,10 @@
       <button type="button" id="openAuthNavBtn">دخول / حساب</button>
     </nav>
 
-    <button type="button" class="auth-status-btn" id="authBadgeBtn">غير مسجل دخول</button>
+    <div class="top-right-controls">
+      <button type="button" class="mode-toggle-btn" id="themeModeBtn">الوضع النهاري</button>
+      <button type="button" class="auth-status-btn" id="authBadgeBtn">غير مسجل دخول</button>
+    </div>
   </header>
 
   <section id="top" class="hero">
@@ -37,8 +41,11 @@
         </div>
       </div>
 
-      <div class="hero-image-box">
-        <img src="137254.png" alt="مستر أيمن أبو سديرة" />
+      <div class="teacher-orbit-wrap" aria-label="صورة أستاذ أيمن أبو سديرة">
+        <div class="teacher-orbit-ring"></div>
+        <div class="teacher-circle-frame">
+          <img src="137254.png.jpeg" alt="مستر أيمن أبو سديرة" />
+        </div>
       </div>
     </div>
 
@@ -49,9 +56,9 @@
       </div>
 
       <a href="#packages" class="scroll-indicator" aria-label="انزل للأسفل">
-        <svg class="scroll-ring-svg" viewBox="0 0 116 116">
+        <svg class="scroll-ring-svg" viewBox="0 0 112 112">
           <defs>
-            <path id="circlePath" d="M 58, 58 m -42, 0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0" />
+            <path id="circlePath" d="M 56, 56 m -40, 0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0" />
           </defs>
           <text>
             <textPath href="#circlePath" startOffset="0%">
@@ -77,8 +84,8 @@
     <div class="lessons-wrap">
       <div class="section-header">
         <div>
-          <h2 class="section-title">الباقات المتاحة للاشتراك</h2>
-          <p style="color:#DDD6FE; font-weight:700;">
+          <h2 class="section-title">الباقات المتاحة</h2>
+          <p style="font-weight:700;">
             الباقات النشطة: <span id="pkgCount">0</span>
           </p>
         </div>
@@ -98,12 +105,12 @@
   </section>
 
   <!-- قسم الدروس (الفيديو والغلاف والأسئلة) -->
-  <section id="lessons-section" class="lessons-section" style="border-top:2px solid #A78BFA;">
+  <section id="lessons-section" class="lessons-section" style="border-top:2px solid var(--brand-secondary);">
     <div class="lessons-wrap">
       <div class="section-header">
         <div>
           <h2 class="section-title">الدروس والأسئلة</h2>
-          <p style="color:#DDD6FE; font-weight:700;">
+          <p style="font-weight:700;">
             عدد الدروس: <span id="lessonCount">0</span>
           </p>
         </div>
@@ -113,6 +120,26 @@
         <div class="lesson-row">
           <span class="lesson-index">00</span>
           <div><div class="lesson-title">جاري تحميل الدروس...</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- مربعات الإحصائيات المنفصلة تحت خالص -->
+  <section id="stats-section" class="lessons-section" style="padding-top:35px; padding-bottom:45px; border-top:2px solid var(--brand-secondary);">
+    <div class="lessons-wrap">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px;">
+        <div style="border:2px solid var(--brand-secondary); padding:16px; text-align:center;">
+          <div style="font-size:0.9rem; font-weight:700; opacity:0.85;">عدد الطلاب</div>
+          <div id="statTotalStudents" style="font-size:1.8rem; font-weight:900; color:var(--brand-secondary);">0</div>
+        </div>
+        <div style="border:2px solid var(--brand-secondary); padding:16px; text-align:center;">
+          <div style="font-size:0.9rem; font-weight:700; opacity:0.85;">ذاكر اليوم</div>
+          <div id="statStudiedToday" style="font-size:1.8rem; font-weight:900; color:var(--brand-secondary);">0</div>
+        </div>
+        <div style="border:2px solid var(--brand-secondary); padding:16px; text-align:center;">
+          <div style="font-size:0.9rem; font-weight:700; opacity:0.85;">طلاب مستمرين</div>
+          <div id="statConsistentStudents" style="font-size:1.8rem; font-weight:900; color:var(--brand-secondary);">0</div>
         </div>
       </div>
     </div>
@@ -236,7 +263,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, push, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
     import {
       getAuth,
       createUserWithEmailAndPassword,
@@ -259,11 +286,25 @@
     const db = getDatabase(app);
     const auth = getAuth(app);
 
+    const themeModeBtn = document.getElementById("themeModeBtn");
+    const savedMode = localStorage.getItem("mr_ayman_mode");
+    if (savedMode === "light") {
+      document.body.classList.add("light-mode");
+      themeModeBtn.textContent = "الوضع الليلي";
+    }
+    themeModeBtn.onclick = () => {
+      document.body.classList.toggle("light-mode");
+      const isLight = document.body.classList.contains("light-mode");
+      localStorage.setItem("mr_ayman_mode", isLight ? "light" : "dark");
+      themeModeBtn.textContent = isLight ? "الوضع الليلي" : "الوضع النهاري";
+    };
+
     let waPhone = "201143200302";
     let instaNumber = "غير محدد بعد";
     let instaOwner = "أستاذ أيمن أبو سديرة";
     let allPackages = [];
     let allLessons = [];
+    let allStudents = {};
     let selectedPackage = null;
     let receiptDataUrl = "";
     let receiptFileName = "";
@@ -287,11 +328,38 @@
     document.getElementById("openAuthNavBtn").onclick = openAuth;
     authBadgeBtn.onclick = openAuth;
 
+    function getStudentKey(name, phone, email) {
+      const raw = (phone || email || name || "guest").replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, "_");
+      return raw.slice(0, 60) || "guest";
+    }
+
+    async function recordStudyActivity(lessonTitle) {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const studentName = document.getElementById("stName")?.value.trim() || currentUserEmail || "طالب";
+      const studentPhone = document.getElementById("stPhone")?.value.trim() || "";
+      const key = getStudentKey(studentName, studentPhone, currentUserEmail);
+      const existing = allStudents[key] || {};
+      const prevDays = existing.studyDays || {};
+      const nextDays = { ...prevDays, [todayStr]: true };
+      const streakDays = Object.keys(nextDays).length;
+
+      await set(ref(db, `students/${key}`), {
+        name: studentName,
+        phone: studentPhone,
+        email: currentUserEmail || "",
+        lastStudyDate: todayStr,
+        lastLesson: lessonTitle || "",
+        streakDays,
+        studyDays: nextDays
+      });
+    }
+
     onAuthStateChanged(auth, (user) => {
       if (user) {
         currentUserEmail = user.email || "";
         authBadgeBtn.textContent = currentUserEmail;
         logoutBtn.style.display = "block";
+        recordStudyActivity("دخول المنصة").catch(() => {});
       } else {
         currentUserEmail = "";
         authBadgeBtn.textContent = "غير مسجل دخول";
@@ -324,6 +392,109 @@
       authMsg.textContent = "تم تسجيل الخروج.";
     };
 
+    function applyThemeColors(theme = {}) {
+      const root = document.documentElement;
+      if (theme.primaryColor) root.style.setProperty("--brand-primary", theme.primaryColor);
+      if (theme.secondaryColor) root.style.setProperty("--brand-secondary", theme.secondaryColor);
+      if (theme.darkBgColor) {
+        root.style.setProperty("--bg-dark", theme.darkBgColor);
+        root.style.setProperty("--section-dark-bg", theme.darkBgColor);
+      }
+      if (theme.lightSurfaceColor) {
+        root.style.setProperty("--surface-light", theme.lightSurfaceColor);
+        root.style.setProperty("--section-dark-text", theme.lightSurfaceColor);
+      }
+      if (theme.toolbarColor) root.style.setProperty("--toolbar-bg", theme.toolbarColor);
+      if (theme.navbarColor) root.style.setProperty("--nav-bg", theme.navbarColor);
+      if (theme.hoverColor) root.style.setProperty("--hover-color", theme.hoverColor);
+    }
+
+    const bounceCanvas = document.getElementById("bouncingLettersCanvas");
+    const bCtx = bounceCanvas.getContext("2d");
+
+    let bounceAnimId = null;
+    let bounceEnabled = false;
+    let bounceColor = "#FFFFFF";
+    let bounceChars = "أبجدهوزحطيكلمنسعفصقرشتثخذضظغ";
+    let bounceCount = 24;
+    let bounceItems = [];
+
+    function resizeBounceCanvas() {
+      bounceCanvas.width = window.innerWidth;
+      bounceCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeBounceCanvas);
+    resizeBounceCanvas();
+
+    function initBounceItems(count = 24) {
+      const arabicOnly = bounceChars.match(/[\u0600-\u06FF]/g) || "أبجدهوزحطيكلمنسعفصقرشتثخذضظغ".split("");
+      bounceItems = [];
+      for (let i = 0; i < count; i++) {
+        const size = Math.floor(Math.random() * 26) + 22;
+        bounceItems.push({
+          char: arabicOnly[Math.floor(Math.random() * arabicOnly.length)],
+          x: Math.random() * Math.max(80, bounceCanvas.width - 80) + 40,
+          y: Math.random() * Math.max(80, bounceCanvas.height - 80) + 40,
+          vx: (Math.random() * 2.2 + 0.8) * (Math.random() < 0.5 ? 1 : -1),
+          vy: (Math.random() * 2.2 + 0.8) * (Math.random() < 0.5 ? 1 : -1),
+          size,
+          alpha: Math.random() * 0.35 + 0.18
+        });
+      }
+    }
+
+    function animateBounceLetters() {
+      if (!bounceEnabled) return;
+      bCtx.clearRect(0, 0, bounceCanvas.width, bounceCanvas.height);
+
+      for (const item of bounceItems) {
+        item.x += item.vx;
+        item.y += item.vy;
+
+        if (item.x <= item.size / 2 || item.x >= bounceCanvas.width - item.size / 2) {
+          item.vx *= -1;
+        }
+        if (item.y <= item.size / 2 || item.y >= bounceCanvas.height - item.size / 2) {
+          item.vy *= -1;
+        }
+
+        bCtx.save();
+        bCtx.globalAlpha = item.alpha;
+        bCtx.fillStyle = bounceColor;
+        bCtx.font = `900 ${item.size}px 'Cairo', sans-serif`;
+        bCtx.textAlign = "center";
+        bCtx.textBaseline = "middle";
+        bCtx.fillText(item.char, item.x, item.y);
+        bCtx.restore();
+      }
+
+      bounceAnimId = requestAnimationFrame(animateBounceLetters);
+    }
+
+    function applyBounceSettings(cfg = {}) {
+      bounceEnabled = Boolean(cfg.enabled);
+      bounceColor = cfg.color || "#FFFFFF";
+      if (cfg.letters && cfg.letters.trim()) bounceChars = cfg.letters.trim();
+      const nextCount = Number(cfg.count) || 24;
+
+      if (bounceEnabled) {
+        bounceCanvas.style.display = "block";
+        if (!bounceItems.length || nextCount !== bounceCount) {
+          bounceCount = nextCount;
+          initBounceItems(bounceCount);
+        }
+        if (bounceAnimId) cancelAnimationFrame(bounceAnimId);
+        animateBounceLetters();
+      } else {
+        bounceCanvas.style.display = "none";
+        if (bounceAnimId) {
+          cancelAnimationFrame(bounceAnimId);
+          bounceAnimId = null;
+        }
+        bCtx.clearRect(0, 0, bounceCanvas.width, bounceCanvas.height);
+      }
+    }
+
     onValue(ref(db, "settings"), (snap) => {
       const s = snap.val() || {};
       const name = s.platformName || "منصة أيمن أبو سديرة";
@@ -333,6 +504,25 @@
       instaNumber = s.instapayNumber || "غير محدد بعد";
       instaOwner = s.instapayName || "أستاذ أيمن أبو سديرة";
       waPhone = String(s.whatsappPhone || "201143200302").replace(/\D/g, "") || "201143200302";
+      if (s.theme) applyThemeColors(s.theme);
+      if (s.bouncingLetters) applyBounceSettings(s.bouncingLetters);
+    });
+
+    function renderStats() {
+      const studentsArr = Object.values(allStudents || {});
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const totalStudents = studentsArr.length;
+      const studiedToday = studentsArr.filter((st) => st.lastStudyDate === todayStr || (st.studyDays && st.studyDays[todayStr])).length;
+      const consistentStudents = studentsArr.filter((st) => (Number(st.streakDays) || Object.keys(st.studyDays || {}).length) >= 2).length;
+
+      document.getElementById("statTotalStudents").textContent = totalStudents;
+      document.getElementById("statStudiedToday").textContent = studiedToday;
+      document.getElementById("statConsistentStudents").textContent = consistentStudents;
+    }
+
+    onValue(ref(db, "students"), (snap) => {
+      allStudents = snap.val() || {};
+      renderStats();
     });
 
     const packageList = document.getElementById("packageList");
@@ -353,8 +543,10 @@
       packageList.innerHTML = filtered.map((pkg, idx) => {
         const num = String(idx + 1).padStart(2, "0");
         const priceVal = Number(pkg.price) || 0;
-        const priceLabel = priceVal > 0 ? `${priceVal} جنيه` : "مجاني";
+        const isFree = priceVal === 0;
+        const priceLabel = isFree ? "مجاني" : `${priceVal} جنيه`;
         const linkedCount = allLessons.filter((l) => l.packageId === pkg.id).length;
+        const actionLabel = isFree ? "دخول الباقة المجانية ←" : "اشتراك";
 
         return `
           <div class="lesson-row">
@@ -368,22 +560,29 @@
                 <span class="tag">${pkg.duration || "-"}</span>
               </div>
             </div>
-            <button type="button" class="btn-brutal purple-btn" data-pkg="${pkg.id}">اشتراك</button>
+            <button type="button" class="btn-brutal purple-btn" data-pkg="${pkg.id}">${actionLabel}</button>
           </div>
         `;
       }).join("");
 
       packageList.querySelectorAll("[data-pkg]").forEach((btn) => {
-        btn.onclick = () => {
+        btn.onclick = async () => {
           const pkg = activePkgs.find((p) => p.id === btn.dataset.pkg);
           if (!pkg) return;
-          selectedPackage = pkg;
           const priceVal = Number(pkg.price) || 0;
+
+          if (priceVal === 0) {
+            await recordStudyActivity(`باقة مجانية: ${pkg.title}`).catch(() => {});
+            document.getElementById("lessons-section").scrollIntoView({ behavior: "smooth" });
+            return;
+          }
+
+          selectedPackage = pkg;
           const linkedCount = allLessons.filter((l) => l.packageId === pkg.id).length;
           document.getElementById("selectedPackageSummary").innerHTML = `
             <div>الباقة: <strong>${pkg.title}</strong></div>
             <div>المرحلة: <strong>${pkg.grade || "-"}</strong> • المدة: <strong>${pkg.duration || "-"}</strong> • الدروس: <strong>${linkedCount}</strong></div>
-            <div>التكلفة: <strong>${priceVal > 0 ? `${priceVal} جنيه` : "مجاني"}</strong></div>
+            <div>التكلفة: <strong>${priceVal} جنيه</strong></div>
           `;
           document.getElementById("step1Error").textContent = "";
           openModal("studentModal");
@@ -438,9 +637,10 @@
       }).join("");
 
       studentLessonsList.querySelectorAll("[data-openlesson]").forEach((btn) => {
-        btn.onclick = () => {
+        btn.onclick = async () => {
           const l = activeLessons.find((item) => item.id === btn.dataset.openlesson);
           if (!l) return;
+          await recordStudyActivity(l.title || "درس").catch(() => {});
           const qLines = (l.questions || "").split("\n").map((s) => s.trim()).filter(Boolean);
           document.getElementById("viewerTitle").textContent = l.title || "تفاصيل الدرس";
           document.getElementById("viewerBody").innerHTML = `
@@ -464,7 +664,6 @@
       renderPackages();
     });
 
-    // خطوات الاشتراك والتحويل
     document.getElementById("nextToTransferBtn").onclick = () => {
       const stName = document.getElementById("stName").value.trim();
       const stPhone = document.getElementById("stPhone").value.trim();
@@ -476,7 +675,7 @@
       }
 
       const priceVal = Number(selectedPackage?.price) || 0;
-      document.getElementById("transferAmount").textContent = priceVal > 0 ? `${priceVal} جنيه` : "مجاني";
+      document.getElementById("transferAmount").textContent = `${priceVal} جنيه`;
       document.getElementById("transferNumber").textContent = instaNumber;
       document.getElementById("transferOwner").textContent = instaOwner;
       document.getElementById("step2Status").textContent = "";
@@ -525,6 +724,21 @@
 
       try {
         await set(push(ref(db, "orders")), orderData);
+        const studentKey = getStudentKey(stName, stPhone, currentUserEmail);
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const prevDays = allStudents[studentKey]?.studyDays || {};
+        const nextDays = { ...prevDays, [todayStr]: true };
+        await set(ref(db, `students/${studentKey}`), {
+          name: stName,
+          phone: stPhone,
+          parentPhone,
+          email: currentUserEmail || "",
+          packageTitle: selectedPackage?.title || "",
+          lastStudyDate: todayStr,
+          streakDays: Object.keys(nextDays).length,
+          studyDays: nextDays
+        });
+
         const waMessage = encodeURIComponent(
           `مرحباً أستاذ أيمن أبو سديرة،\n` +
           `أنا ${stName}\n` +
