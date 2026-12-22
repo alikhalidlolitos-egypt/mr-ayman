@@ -8,12 +8,6 @@
 </head>
 <body>
 
-  <!-- خط المسار المتحرك مع السكرول -->
-  <svg class="scroll-journey-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-    <path class="journey-path" d="M 4,0 L 4,26 L 96,26 L 96,64 L 4,64 L 4,100" />
-    <path id="journeyActive" class="journey-path-active" d="M 4,0 L 4,26 L 96,26 L 96,64 L 4,64 L 4,100" />
-  </svg>
-
   <!-- الشريط العلوي -->
   <header class="floating-nav">
     <a href="#top" class="nav-logo">MR. AYMAN</a>
@@ -77,22 +71,6 @@
         المرحلة الابتدائية • الإعدادية • الثانوية<br />
         تفاصيل الباقة • المدة • السعر • التحويل
       </div>
-    </div>
-  </section>
-
-  <!-- الشريط المتحرك المائل -->
-  <section class="marquee-section" aria-hidden="true">
-    <div class="marquee-track marquee-row-1">
-      <span class="marquee-item">منصة أيمن أبو سديرة •</span>
-      <span class="marquee-item">اختر باقتك واشترك الآن •</span>
-      <span class="marquee-item">منصة أيمن أبو سديرة •</span>
-      <span class="marquee-item">اختر باقتك واشترك الآن •</span>
-    </div>
-    <div class="marquee-track marquee-row-2">
-      <span class="marquee-item">عدد الدروس • المدة • السعر •</span>
-      <span class="marquee-item">تحويل إنستا باي وتأكيد فوري •</span>
-      <span class="marquee-item">عدد الدروس • المدة • السعر •</span>
-      <span class="marquee-item">تحويل إنستا باي وتأكيد فوري •</span>
     </div>
   </section>
 
@@ -234,25 +212,6 @@
     <div>ملف لوحة الإدارة المخصص للباك إند محفوظ منفصلًا في كود الباك إند</div>
   </footer>
 
-  <!-- حركة خط السكرول -->
-  <script>
-    const journeyActive = document.getElementById("journeyActive");
-    const totalLength = journeyActive.getTotalLength();
-    journeyActive.style.strokeDasharray = totalLength;
-    journeyActive.style.strokeDashoffset = totalLength;
-
-    function updateJourneyLine() {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
-      journeyActive.style.strokeDashoffset = totalLength * (1 - pct);
-    }
-
-    window.addEventListener("scroll", updateJourneyLine, { passive: true });
-    window.addEventListener("resize", updateJourneyLine);
-    updateJourneyLine();
-  </script>
-
   <!-- Firebase Auth + Realtime Database -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -295,7 +254,6 @@
       btn.onclick = () => closeModal(btn.dataset.close);
     });
 
-    // Authentication
     const authBadgeBtn = document.getElementById("authBadgeBtn");
     const logoutBtn = document.getElementById("logoutBtn");
     const authMsg = document.getElementById("authMsg");
@@ -349,7 +307,6 @@
       authMsg.textContent = "تم تسجيل الخروج.";
     };
 
-    // إعدادات المنصة من قاعدة البيانات
     onValue(ref(db, "settings"), (snap) => {
       const s = snap.val() || {};
       const name = s.platformName || "منصة أيمن أبو سديرة";
@@ -361,7 +318,6 @@
       waPhone = String(s.whatsappPhone || "201143200302").replace(/\D/g, "") || "201143200302";
     });
 
-    // عرض الباقات والدروس
     const lessonList = document.getElementById("lessonList");
     const gradeFilter = document.getElementById("gradeFilter");
     const activeCount = document.getElementById("activeCount");
@@ -448,7 +404,6 @@
 
     gradeFilter.onchange = renderLessons;
 
-    // الانتقال من Pop-up البيانات إلى Pop-up التحويل
     document.getElementById("nextToTransferBtn").onclick = () => {
       const stName = document.getElementById("stName").value.trim();
       const stPhone = document.getElementById("stPhone").value.trim();
@@ -473,7 +428,6 @@
       openModal("transferModal");
     };
 
-    // معاينة صورة الإيصال
     document.getElementById("receiptInput").onchange = (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -488,7 +442,6 @@
       reader.readAsDataURL(file);
     };
 
-    // تسليم الطلب: حفظ في Firebase ثم فتح Pop-up التأكيد مع رسالة واتساب جاهزة
     document.getElementById("submitOrderBtn").onclick = async () => {
       const stName = document.getElementById("stName").value.trim();
       const stPhone = document.getElementById("stPhone").value.trim();
@@ -527,7 +480,7 @@
         closeModal("transferModal");
         openModal("confirmModal");
       } catch (err) {
-        document.getElementById("step2Status").textContent = "تعذّر تسليم الطلب حاليًا. تأكد من فتح الصفحة عبر سيرفر محلي وإعدادات قاعدة البيانات.";
+        document.getElementById("step2Status").textContent = "تعذّر تسليم الطلب حاليًا. تأكد من فتح الصفحة من رابط GitHub أو سيرفر محلي وإعدادات قاعدة البيانات.";
       }
     };
   </script>
