@@ -39,7 +39,7 @@
         </h1>
         <p class="hero-sub">
           المفاتيح المتاحة: <strong id="userKeysDisplay">0</strong> •
-          <button type="button" id="editPhonesBtn" style="background:none;border:none;color:inherit;text-decoration:underline;font-weight:900;cursor:pointer;">تعديل بيانات التواصل</button>
+          <button type="button" id="editPhonesBtn" style="background:none;border:none;color:inherit;text-decoration:underline;font-weight:900;cursor:pointer;">بيانات التواصل</button>
         </p>
         <div style="display:flex; gap:12px; flex-wrap:wrap;">
           <button type="button" id="heroOpenSubscriptionsBtn" class="btn-brutal">الاشتراكات</button>
@@ -50,7 +50,7 @@
       <div class="teacher-orbit-wrap" aria-label="صورة أستاذ أيمن أبو سديرة">
         <div class="teacher-orbit-ring"></div>
         <div class="teacher-circle-frame">
-          <img id="teacherAvatarImg" src="137254.png" alt="مستر أيمن أبو سديرة" />
+          <img id="teacherAvatarImg" src="137254.png.jpeg" alt="مستر أيمن أبو سديرة" />
         </div>
       </div>
     </div>
@@ -85,7 +85,7 @@
     </div>
   </section>
 
-  <!-- قسم الدروس والامتحانات -->
+  <!-- قسم الدروس -->
   <section id="lessons-section" class="lessons-section">
     <div class="lessons-wrap">
       <div class="section-header">
@@ -216,7 +216,7 @@
     </div>
   </div>
 
-  <!-- نافذة إلزام الاسم ورقم الطالب ورقم ولي الأمر -->
+  <!-- نافذة استكمال البيانات فقط إذا كانت غير مسجلة بعد -->
   <div class="modal-backdrop" id="contactRequiredModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -224,7 +224,7 @@
         <button type="button" class="close-modal" data-close="contactRequiredModal">✕</button>
       </div>
       <p style="font-weight:800;margin-bottom:12px;">
-        يلزم تسجيل اسم الطالب ورقم تليفونه ورقم هاتف ولي الأمر بدون تكرار:
+        أدخل بياناتك مرة واحدة ليتم ربطها بحسابك:
       </p>
       <div class="field-group">
         <label for="reqStudentName">اسم الطالب</label>
@@ -243,7 +243,7 @@
     </div>
   </div>
 
-  <!-- Pop-up الدرس والامتحان (إغلاق النافذة أثناء الامتحان يلغي المحاولة) -->
+  <!-- Pop-up الدرس (بدون عرض الأسئلة مسبقًا؛ يبدأ التطبيق بزر صريح) -->
   <div class="modal-backdrop" id="lessonViewerModal">
     <div class="modal-card" style="max-width:720px;">
       <div class="modal-header">
@@ -254,11 +254,22 @@
     </div>
   </div>
 
-  <!-- Pop-up النتيجة وتقرير نقاط الضعف بالذكاء الاصطناعي فوق الامتحان -->
-  <div class="modal-backdrop" id="examResultModal" style="z-index:260;">
-    <div class="modal-card" style="max-width:700px;">
+  <!-- Pop-up كبير يملأ الصفحة عند الضغط على "ابدأ التطبيق" -->
+  <div class="modal-backdrop" id="fullscreenQuizModal" style="z-index:240;padding:0;">
+    <div class="fullscreen-quiz-card">
       <div class="modal-header">
-        <h3 class="modal-title">نتيجة الاختبار وتقرير نقاط الضعف</h3>
+        <h3 class="modal-title" id="fullscreenQuizTitle">التطبيق</h3>
+        <button type="button" class="close-modal" id="closeFullscreenQuizBtn">✕</button>
+      </div>
+      <div id="fullscreenQuizBody"></div>
+    </div>
+  </div>
+
+  <!-- Pop-up النتيجة وعلامة الصح والـ AI Prompt -->
+  <div class="modal-backdrop" id="examResultModal" style="z-index:260;">
+    <div class="modal-card" style="max-width:720px;">
+      <div class="modal-header">
+        <h3 class="modal-title">نتيجة التطبيق</h3>
         <button type="button" class="close-modal" data-close="examResultModal">✕</button>
       </div>
       <div id="examResultBody" style="font-weight:700;"></div>
@@ -274,15 +285,15 @@
       </div>
 
       <div class="field-group">
-        <label for="authName">اسم الطالب الكامل</label>
+        <label for="authName">اسم الطالب الكامل (مطلوب عند إنشاء حساب جديد)</label>
         <input type="text" id="authName" placeholder="اكتب اسم الطالب" />
       </div>
       <div class="field-group">
-        <label for="authStudentPhone">رقم تليفون الطالب</label>
+        <label for="authStudentPhone">رقم تليفون الطالب (مطلوب عند إنشاء حساب جديد)</label>
         <input type="tel" id="authStudentPhone" placeholder="مثال: 01012345678" />
       </div>
       <div class="field-group">
-        <label for="authParentPhone">رقم هاتف ولي الأمر</label>
+        <label for="authParentPhone">رقم هاتف ولي الأمر (مطلوب عند إنشاء حساب جديد)</label>
         <input type="tel" id="authParentPhone" placeholder="مثال: 01123456789" />
       </div>
       <div class="field-group">
@@ -349,7 +360,7 @@
     let waPhone = "201143200302";
     let instaNumber = "غير محدد بعد";
     let instaOwner = "أستاذ أيمن أبو سديرة";
-    let geminiApiKey = "AQ.Ab8RN6JITjiH1SaSdoZ07fSn4WnT4Yg-FCdP816RkEQ0Co0RHQ"; //[cite: 1]
+    let geminiApiKey = "AQ.Ab8RN6JITjiH1SaSdoZ07fSn4WnT4Yg-FCdP816RkEQ0Co0RHQ";[cite: 1]
 
     let allLessons = [];
     let allPackages = [];
@@ -360,8 +371,8 @@
     let receiptDataUrl = "";
     let receiptFileName = "";
     let pendingAfterContact = null;
-    let activeExamInProgress = false;
-    let examStartTime = 0;
+    let activeQuizRunning = false;
+    let quizStartTime = 0;
 
     let studentContact = {
       name: localStorage.getItem("mr_ayman_st_name") || "",
@@ -387,13 +398,13 @@
       btn.onclick = () => closeModal(btn.dataset.close);
     });
 
-    document.getElementById("closeLessonViewerBtn").onclick = () => {
-      if (activeExamInProgress) {
-        const ok = confirm("إغلاق نافذة الامتحان قبل التسليم سيُلغي المحاولة الحالية. هل تريد الإغلاق؟");
+    document.getElementById("closeFullscreenQuizBtn").onclick = () => {
+      if (activeQuizRunning) {
+        const ok = confirm("إغلاق نافذة التطبيق قبل التسليم سيُلغي المحاولة الحالية. هل تريد الإغلاق؟");
         if (!ok) return;
-        activeExamInProgress = false;
+        activeQuizRunning = false;
       }
-      closeModal("lessonViewerModal");
+      closeModal("fullscreenQuizModal");
     };
 
     const normText = (v = "") => String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -443,7 +454,10 @@
     }
 
     function hasValidContact() {
-      return Boolean(studentContact.name.trim() && studentContact.phone.trim() && studentContact.parentPhone.trim());
+      const hasName = Boolean(studentContact.name && studentContact.name.trim());
+      const hasPhone = Boolean(studentContact.phone && studentContact.phone.trim());
+      const hasParent = Boolean(studentContact.parentPhone && studentContact.parentPhone.trim());
+      return hasName && hasPhone && hasParent;
     }
 
     function openContactModal(afterAction = null) {
@@ -506,6 +520,30 @@
     document.getElementById("openAuthNavBtn").onclick = openAuth;
     authBadgeBtn.onclick = openAuth;
 
+    function syncProfileFromRecord(record) {
+      if (!record) return;
+      if (record.name) studentContact.name = record.name;
+      if (record.phone) studentContact.phone = record.phone;
+      if (record.parentPhone) studentContact.parentPhone = record.parentPhone;
+
+      if (studentContact.name) localStorage.setItem("mr_ayman_st_name", studentContact.name);
+      if (studentContact.phone) localStorage.setItem("mr_ayman_st_phone", studentContact.phone);
+      if (studentContact.parentPhone) localStorage.setItem("mr_ayman_parent_phone", studentContact.parentPhone);
+
+      currentStudentProfile = {
+        credits: Number(record.credits ?? 1),
+        accountStatus: record.accountStatus || "review",
+        expiresAt: Number(record.expiresAt || 0),
+        trialUsed: Boolean(record.trialUsed),
+        unlockedLessons: record.unlockedLessons || {},
+        unlockedBundles: record.unlockedBundles || {},
+        examAttempts: Array.isArray(record.examAttempts) ? record.examAttempts : [],
+        studyDays: record.studyDays || {}
+      };
+      refreshUserStatusUI();
+      renderStudentLessons();
+    }
+
     async function ensureStudentRecord(user) {
       const key = getStudentKey(user);
       const existing = allStudents[key];
@@ -526,20 +564,10 @@
           studyDays: {}
         };
         await set(ref(db, `students/${key}`), initData);
-        currentStudentProfile = initData;
+        syncProfileFromRecord(initData);
       } else {
-        currentStudentProfile = {
-          credits: Number(existing.credits ?? 1),
-          accountStatus: existing.accountStatus || "review",
-          expiresAt: Number(existing.expiresAt || 0),
-          trialUsed: Boolean(existing.trialUsed),
-          unlockedLessons: existing.unlockedLessons || {},
-          unlockedBundles: existing.unlockedBundles || {},
-          examAttempts: Array.isArray(existing.examAttempts) ? existing.examAttempts : [],
-          studyDays: existing.studyDays || {}
-        };
+        syncProfileFromRecord(existing);
       }
-      refreshUserStatusUI();
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -552,27 +580,11 @@
         authBadgeBtn.textContent = "غير مسجل دخول";
         logoutBtn.style.display = "none";
         const key = getStudentKey(null);
-        const existing = allStudents[key];
-        currentStudentProfile = existing ? {
-          credits: Number(existing.credits ?? 1),
-          accountStatus: existing.accountStatus || "review",
-          expiresAt: Number(existing.expiresAt || 0),
-          trialUsed: Boolean(existing.trialUsed),
-          unlockedLessons: existing.unlockedLessons || {},
-          unlockedBundles: existing.unlockedBundles || {},
-          examAttempts: Array.isArray(existing.examAttempts) ? existing.examAttempts : [],
-          studyDays: existing.studyDays || {}
-        } : {
-          credits: 1,
-          accountStatus: "review",
-          expiresAt: 0,
-          trialUsed: false,
-          unlockedLessons: {},
-          unlockedBundles: {},
-          examAttempts: [],
-          studyDays: {}
-        };
-        refreshUserStatusUI();
+        if (allStudents[key]) {
+          syncProfileFromRecord(allStudents[key]);
+        } else {
+          refreshUserStatusUI();
+        }
       }
     });
 
@@ -582,7 +594,7 @@
         const password = document.getElementById("authPassword").value;
         await signInWithEmailAndPassword(auth, email, password);
         authMsg.textContent = "تم تسجيل الدخول بنجاح.";
-        setTimeout(() => closeModal("authModal"), 500);
+        setTimeout(() => closeModal("authModal"), 400);
       } catch (e) {
         authMsg.textContent = "تعذّر تسجيل الدخول: " + e.message;
       }
@@ -630,7 +642,7 @@
         });
 
         authMsg.textContent = "تم إنشاء الحساب بنجاح.";
-        setTimeout(() => closeModal("authModal"), 500);
+        setTimeout(() => closeModal("authModal"), 400);
       } catch (e) {
         authMsg.textContent = "تعذّر إنشاء الحساب: " + e.message;
       }
@@ -768,7 +780,6 @@
       if (s.bouncingLetters) applyBounceSettings(s.bouncingLetters);
     });
 
-    // نافذة الاشتراكات: صندوقان منفصلان (باقات أو مفاتيح)
     const subChoiceView = document.getElementById("subChoiceView");
     const subItemsView = document.getElementById("subItemsView");
     const subItemsHeading = document.getElementById("subItemsHeading");
@@ -891,18 +902,7 @@
       allStudents = snap.val() || {};
       const key = getStudentKey(currentUser);
       if (allStudents[key]) {
-        currentStudentProfile = {
-          credits: Number(allStudents[key].credits ?? 1),
-          accountStatus: allStudents[key].accountStatus || "review",
-          expiresAt: Number(allStudents[key].expiresAt || 0),
-          trialUsed: Boolean(allStudents[key].trialUsed),
-          unlockedLessons: allStudents[key].unlockedLessons || {},
-          unlockedBundles: allStudents[key].unlockedBundles || {},
-          examAttempts: Array.isArray(allStudents[key].examAttempts) ? allStudents[key].examAttempts : [],
-          studyDays: allStudents[key].studyDays || {}
-        };
-        refreshUserStatusUI();
-        renderStudentLessons();
+        syncProfileFromRecord(allStudents[key]);
       }
     });
 
@@ -986,53 +986,151 @@
       };
 
       await set(ref(db, `students/${key}`), updatedProfile);
-      currentStudentProfile = updatedProfile;
-      refreshUserStatusUI();
+      syncProfileFromRecord(updatedProfile);
 
       const expTime = unlockedLessons[lesson.id]?.expiresAt || (Date.now() + accessDays * 86400000);
-      renderLessonAndExamModal(lesson, expTime, hasBundleAccess);
+      renderLessonModal(lesson, expTime, hasBundleAccess);
     }
 
-    async function analyzeMistakesWithGemini(lessonTitle, wrongItems, score, total) {
-      if (!wrongItems.length) {
-        return "ممتاز! أجبت عن جميع الأسئلة بشكل صحيح دون أخطاء.";
-      }
-      if (!geminiApiKey) {
-        return "لم يتم ضبط مفتاح Gemini API Key لتحليل الأخطاء.";
-      }
-
-      const prompt = [
+    function buildMistakePrompt(lessonTitle, wrongItems, score, total) {
+      return [
         `أنت معلم مساعد في منصة "${lessonTitle}".`,
         `درجة الطالب: ${score} من ${total}.`,
-        `فيما يلي الأسئلة التي أخطأ فيها الطالب:`,
+        `الأسئلة التي أخطأ فيها الطالب:`,
         ...wrongItems.map((w, i) => `${i + 1}) السؤال: ${w.question} | إجابة الطالب: ${w.chosenText} | الإجابة الصحيحة: ${w.correctText}`),
-        `المطلوب بالعربية: حدد نقاط الضعف، وصحح كل خطأ، واشرح لماذا الإجابة الصحيحة هي الصحيحة وكيف يتم حلها.`
+        `المطلوب بالعربية: حدد نقاط الضعف، وصحح كل خطأ، واشرح لماذا الإجابة الصحيحة هي الصحيحة وكيف تُحل.`
       ].join("\n");
+    }
 
+    async function sendPromptToGemini(promptText) {
+      if (!geminiApiKey) {
+        return "لم يتم ضبط مفتاح Gemini API Key.";
+      }
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }]
+            contents: [{ parts: [{ text: promptText }] }]
           })
         }
       );
-
       if (!res.ok) {
-        return "تعذّر الاتصال بخدمة التحليل الذكي حاليًا.";
+        return "تعذّر الاتصال بخدمة Gemini حاليًا.";
       }
       const data = await res.json();
       const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
       return text.trim() || "لم يرد تحليل إضافي.";
     }
 
-    function renderLessonAndExamModal(lesson, expiresAt, hasBundleAccess = false) {
+    function openFullscreenQuiz(lesson, mcqList) {
+      activeQuizRunning = true;
+      quizStartTime = Date.now();
+      document.getElementById("fullscreenQuizTitle").textContent = `تطبيق الدرس: ${lesson.title || ""}`;
+      document.getElementById("fullscreenQuizBody").innerHTML = `
+        <form id="fullscreenQuizForm">
+          ${mcqList.map((q, qIdx) => `
+            <div style="border:2px solid #000;padding:16px;margin-bottom:14px;background:#F8FAFC;">
+              <div style="font-size:1.08rem;font-weight:900;margin-bottom:10px;">السؤال ${qIdx + 1}: ${q.question || ""}</div>
+              ${(q.options || []).map((opt, oIdx) => `
+                <label style="display:flex;align-items:center;gap:10px;margin-bottom:8px;cursor:pointer;font-weight:800;">
+                  <input type="radio" name="fs_mcq_${qIdx}" value="${oIdx}" />
+                  <span>${opt || ""}</span>
+                </label>
+              `).join("")}
+            </div>
+          `).join("")}
+          <button type="submit" class="btn-brutal" style="width:100%;padding:14px;">تسليم التطبيق</button>
+        </form>
+      `;
+      openModal("fullscreenQuizModal");
+
+      document.getElementById("fullscreenQuizForm").onsubmit = async (ev) => {
+        ev.preventDefault();
+        let score = 0;
+        const wrongItems = [];
+        const total = mcqList.length;
+
+        mcqList.forEach((q, qIdx) => {
+          const correctIdx = Number(q.correctIndex ?? 0);
+          const chosen = document.querySelector(`input[name="fs_mcq_${qIdx}"]:checked`);
+          const chosenIdx = chosen ? Number(chosen.value) : -1;
+          if (chosenIdx === correctIdx) {
+            score += 1;
+          } else {
+            wrongItems.push({
+              question: q.question || "",
+              chosenText: chosenIdx >= 0 ? (q.options?.[chosenIdx] || "غير محدد") : "لم يتم الاختيار",
+              correctText: q.options?.[correctIdx] || ""
+            });
+          }
+        });
+
+        activeQuizRunning = false;
+        closeModal("fullscreenQuizModal");
+
+        const elapsedSec = Math.max(1, Math.round((Date.now() - quizStartTime) / 1000));
+        const durationLabel = elapsedSec >= 60
+          ? `${Math.floor(elapsedSec / 60)} دقيقة و${elapsedSec % 60} ثانية`
+          : `${elapsedSec} ثانية`;
+
+        const promptText = wrongItems.length
+          ? buildMistakePrompt(lesson.title || "الدرس", wrongItems, score, total)
+          : "";
+
+        document.getElementById("examResultBody").innerHTML = `
+          <div style="border:2px solid #000;padding:20px;background:#F3E8FF;margin-bottom:14px;text-align:center;">
+            <div style="width:54px;height:54px;line-height:54px;border-radius:50%;background:#16A34A;color:#FFF;font-size:1.8rem;font-weight:900;margin:0 auto 10px;">✓</div>
+            <div style="font-size:1.25rem;font-weight:900;margin-bottom:4px;">تم تسليم التطبيق بنجاح</div>
+            <div style="font-size:1.15rem;font-weight:900;color:#4C1D95;">نتيجتك: ${score} من ${total}</div>
+            <div style="font-size:0.9rem;font-weight:700;margin-top:4px;">الوقت المستغرق: ${durationLabel}</div>
+          </div>
+          ${
+            wrongItems.length
+              ? `
+                <div style="border:2px solid #000;padding:12px;background:#FFFBEB;margin-bottom:12px;">
+                  <div style="font-weight:900;margin-bottom:6px;">البرومبت المرسل للذكاء الاصطناعي:</div>
+                  <pre id="aiSentPromptBox" style="white-space:pre-wrap;font-family:'Cairo',sans-serif;font-size:0.86rem;background:#FFFFFF;padding:10px;border:1px solid #000;margin-bottom:8px;">${promptText}</pre>
+                </div>
+                <div id="aiFeedbackBox" style="border:2px solid #000;padding:14px;background:#F8FAFC;white-space:pre-line;line-height:1.7;">
+                  جاري إرسال البرومبت واستقبال الرد من Gemini...
+                </div>
+              `
+              : `<div style="border:2px solid #000;padding:14px;background:#F0FDF4;font-weight:800;">ممتاز! أجبت عن جميع الأسئلة بشكل صحيح.</div>`
+          }
+        `;
+        openModal("examResultModal");
+
+        const analysis = wrongItems.length
+          ? await sendPromptToGemini(promptText)
+          : "ممتاز! أجبت عن جميع الأسئلة بشكل صحيح.";
+
+        const aiBox = document.getElementById("aiFeedbackBox");
+        if (aiBox) aiBox.textContent = analysis;
+
+        const key = getStudentKey(currentUser);
+        const nextAttempts = [
+          ...(currentStudentProfile.examAttempts || []),
+          {
+            examTitle: lesson.title || "تطبيق",
+            score,
+            total,
+            passed: total > 0 && score >= Math.ceil(total * 0.5),
+            durationLabel,
+            promptSent: promptText,
+            aiAnalysis: analysis,
+            date: new Date().toISOString().slice(0, 16).replace("T", " ")
+          }
+        ];
+        await update(ref(db, `students/${key}`), { examAttempts: nextAttempts }).catch(() => {});
+        currentStudentProfile.examAttempts = nextAttempts;
+      };
+    }
+
+    function renderLessonModal(lesson, expiresAt, hasBundleAccess = false) {
       const mcqList = Array.isArray(lesson.mcqQuestions) ? lesson.mcqQuestions : [];
       const remainingDays = Math.max(1, Math.ceil((expiresAt - Date.now()) / 86400000));
-      activeExamInProgress = mcqList.length > 0;
-      examStartTime = Date.now();
 
       document.getElementById("viewerTitle").textContent = lesson.title || "تفاصيل الدرس";
       document.getElementById("viewerBody").innerHTML = `
@@ -1042,86 +1140,21 @@
         ${lesson.coverUrl ? `<img src="${lesson.coverUrl}" alt="غلاف الدرس" style="width:100%;max-height:320px;object-fit:contain;background:#000;border:2px solid #000;margin-bottom:12px;" />` : ""}
         ${lesson.videoUrl ? `<p style="margin-bottom:16px;"><a href="${lesson.videoUrl}" target="_blank" class="btn-brutal">مشاهدة الفيديو ←</a></p>` : ""}
         <div style="border-top:2px solid #000;padding-top:14px;">
-          <h4 style="margin-bottom:12px;font-size:1.1rem;">الامتحان (MCQ)</h4>
           ${
             mcqList.length
-              ? mcqList.map((q, qIdx) => `
-                <div style="border:2px solid #000;padding:12px;margin-bottom:12px;background:#F8FAFC;">
-                  <div style="font-weight:900;margin-bottom:8px;">${qIdx + 1}. ${q.question || ""}</div>
-                  ${(q.options || []).map((opt, oIdx) => `
-                    <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer;font-weight:700;">
-                      <input type="radio" name="mcq_q_${qIdx}" value="${oIdx}" />
-                      <span>${opt || ""}</span>
-                    </label>
-                  `).join("")}
-                </div>
-              `).join("") + `<button type="button" class="btn-brutal" id="submitMcqQuizBtn" style="width:100%;">تسليم الامتحان وعرض النتيجة</button>`
-              : "<p>لا توجد أسئلة MCQ مضافة لهذا الدرس بعد.</p>"
+              ? `<button type="button" class="btn-brutal purple-btn" id="startFullscreenQuizBtn" style="width:100%;">ابدأ التطبيق (${mcqList.length} أسئلة)</button>`
+              : "<p>لا توجد أسئلة مضافة لهذا الدرس بعد.</p>"
           }
         </div>
       `;
 
       openModal("lessonViewerModal");
 
-      const submitQuizBtn = document.getElementById("submitMcqQuizBtn");
-      if (submitQuizBtn) {
-        submitQuizBtn.onclick = async () => {
-          let score = 0;
-          const wrongItems = [];
-          const total = mcqList.length;
-
-          mcqList.forEach((q, qIdx) => {
-            const correctIdx = Number(q.correctIndex ?? 0);
-            const chosen = document.querySelector(`input[name="mcq_q_${qIdx}"]:checked`);
-            const chosenIdx = chosen ? Number(chosen.value) : -1;
-            if (chosenIdx === correctIdx) {
-              score += 1;
-            } else {
-              wrongItems.push({
-                question: q.question || "",
-                chosenText: chosenIdx >= 0 ? (q.options?.[chosenIdx] || "غير محدد") : "لم يتم الاختيار",
-                correctText: q.options?.[correctIdx] || ""
-              });
-            }
-          });
-
-          activeExamInProgress = false;
-          const elapsedSec = Math.max(1, Math.round((Date.now() - examStartTime) / 1000));
-          const durationLabel = elapsedSec >= 60
-            ? `${Math.floor(elapsedSec / 60)} دقيقة و${elapsedSec % 60} ثانية`
-            : `${elapsedSec} ثانية`;
-          const passed = total > 0 && score >= Math.ceil(total * 0.5);
-
-          document.getElementById("examResultBody").innerHTML = `
-            <div style="border:2px solid #000;padding:14px;background:#F3E8FF;margin-bottom:14px;">
-              <div style="font-size:1.25rem;font-weight:900;">النتيجة: ${score} من ${total}</div>
-              <div style="font-weight:800;color:${passed ? "#15803D" : "#DC2626"};">الحالة: ${passed ? "نجح" : "يحتاج مراجعة"} • الوقت: ${durationLabel}</div>
-            </div>
-            <div id="aiFeedbackBox" style="border:2px solid #000;padding:14px;background:#F8FAFC;white-space:pre-line;line-height:1.7;">
-              جاري تحليل نقاط الضعف وشرح الأخطاء...
-            </div>
-          `;
-          openModal("examResultModal");
-
-          const analysis = await analyzeMistakesWithGemini(lesson.title || "الدرس", wrongItems, score, total);
-          const aiBox = document.getElementById("aiFeedbackBox");
-          if (aiBox) aiBox.textContent = analysis;
-
-          const key = getStudentKey(currentUser);
-          const nextAttempts = [
-            ...(currentStudentProfile.examAttempts || []),
-            {
-              examTitle: lesson.title || "امتحان",
-              score,
-              total,
-              passed,
-              durationLabel,
-              aiAnalysis: analysis,
-              date: new Date().toISOString().slice(0, 16).replace("T", " ")
-            }
-          ];
-          await update(ref(db, `students/${key}`), { examAttempts: nextAttempts }).catch(() => {});
-          currentStudentProfile.examAttempts = nextAttempts;
+      const startBtn = document.getElementById("startFullscreenQuizBtn");
+      if (startBtn) {
+        startBtn.onclick = () => {
+          closeModal("lessonViewerModal");
+          openFullscreenQuiz(lesson, mcqList);
         };
       }
     }
@@ -1157,7 +1190,7 @@
             <div>
               <div class="lesson-title">${lesson.title || "درس"}</div>
               <div class="lesson-meta-desc">
-                ${lesson.grade || "-"} • المدة: ${lesson.duration || "-"} • إتاحة الدرس: ${Number(lesson.accessDays || 7)} أيام • ${qCount} سؤال MCQ
+                ${lesson.grade || "-"} • المدة: ${lesson.duration || "-"} • إتاحة الدرس: ${Number(lesson.accessDays || 7)} أيام • ${qCount} سؤال
               </div>
               <div class="lesson-tags">
                 ${pkgName ? `<span class="tag price">${pkgName}</span>` : ""}
