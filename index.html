@@ -3,40 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة أيمن أبو سديرة | MR. AYMAN</title>
+  <title>منصة مستر أيمن أبو سديرة | MR. AYMAN</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <canvas id="bouncingLettersCanvas"></canvas>
 
   <header class="floating-nav">
     <a href="#top" class="nav-logo">MR. AYMAN</a>
 
     <nav class="nav-pill">
       <a href="#top">الرئيسية</a>
-      <a href="#packages">الباقات</a>
+      <button type="button" id="openSubscriptionsBtn">الاشتراكات</button>
       <a href="#lessons-section">الدروس والأسئلة</a>
+      <a href="#" id="helpWhatsappLink" target="_blank">مساعدة</a>
       <button type="button" id="openAuthNavBtn">دخول / حساب</button>
     </nav>
 
     <div class="top-right-controls">
+      <span class="key-counter-badge" title="المفاتيح المتاحة">🔑 <strong id="headerKeysCount">0</strong></span>
+      <span class="account-state-pill" id="headerAccountState">الحساب قابل للمراجعة</span>
       <button type="button" class="mode-toggle-btn" id="themeModeBtn">الوضع النهاري</button>
       <button type="button" class="auth-status-btn" id="authBadgeBtn">غير مسجل دخول</button>
     </div>
   </header>
 
   <section id="top" class="hero">
+    <canvas id="bouncingLettersCanvas"></canvas>
+
     <div class="hero-main">
       <div>
         <h1 class="hero-title">
-          منصة
-          <span id="platformTitle">أيمن أبو سديرة</span>
+          <span id="heroLine1">منصة</span>
+          <span id="heroLine2">مستر</span>
+          <span id="heroLine3">أيمن أبو سديرة</span>
         </h1>
         <p class="hero-sub">
-          تصفح الباقات واشترك فيها بسهولة، أو افتح الدروس وشاهد الفيديو والغلاف وتدرب على أسئلة كل درس.
+          المفاتيح المتاحة: <strong id="userKeysDisplay">0</strong> •
+          <button type="button" id="editPhonesBtn" style="background:none;border:none;color:inherit;text-decoration:underline;font-weight:900;cursor:pointer;">تعديل بيانات التواصل</button>
         </p>
         <div style="display:flex; gap:12px; flex-wrap:wrap;">
-          <a href="#packages" class="btn-brutal">الباقات المتاحة</a>
+          <button type="button" id="heroOpenSubscriptionsBtn" class="btn-brutal">الاشتراكات</button>
           <a href="#lessons-section" class="btn-brutal outline">الدروس والأسئلة</a>
         </div>
       </div>
@@ -44,7 +50,7 @@
       <div class="teacher-orbit-wrap" aria-label="صورة أستاذ أيمن أبو سديرة">
         <div class="teacher-orbit-ring"></div>
         <div class="teacher-circle-frame">
-          <img src="137254.png.jpeg" alt="مستر أيمن أبو سديرة" />
+          <img id="teacherAvatarImg" src="137254.png" alt="مستر أيمن أبو سديرة" />
         </div>
       </div>
     </div>
@@ -55,7 +61,7 @@
         <span id="platformSubtitle">بوابة الطالب التعليمية</span>
       </div>
 
-      <a href="#packages" class="scroll-indicator" aria-label="انزل للأسفل">
+      <a href="#lessons-section" class="scroll-indicator" aria-label="انزل للأسفل">
         <svg class="scroll-ring-svg" viewBox="0 0 112 112">
           <defs>
             <path id="circlePath" d="M 56, 56 m -40, 0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0" />
@@ -74,38 +80,13 @@
 
       <div class="hero-meta-right">
         المرحلة الابتدائية • الإعدادية • الثانوية<br />
-        باقات • فيديوهات • أسئلة مراجعة
+        مشاهدة تجريبية واحدة ثم تفعيل ومفاتيح
       </div>
     </div>
   </section>
 
-  <!-- قسم الباقات -->
-  <section id="packages" class="lessons-section">
-    <div class="lessons-wrap">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">الباقات المتاحة</h2>
-          <p style="font-weight:700;">
-            الباقات النشطة: <span id="pkgCount">0</span>
-          </p>
-        </div>
-
-        <select id="gradeFilter" class="filter-select">
-          <option value="ALL">كل المراحل والسنوات</option>
-        </select>
-      </div>
-
-      <div id="packageList" class="lesson-list">
-        <div class="lesson-row">
-          <span class="lesson-index">00</span>
-          <div><div class="lesson-title">جاري تحميل الباقات...</div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- قسم الدروس (الفيديو والغلاف والأسئلة) -->
-  <section id="lessons-section" class="lessons-section" style="border-top:2px solid var(--brand-secondary);">
+  <!-- قسم الدروس والامتحانات -->
+  <section id="lessons-section" class="lessons-section">
     <div class="lessons-wrap">
       <div class="section-header">
         <div>
@@ -114,6 +95,10 @@
             عدد الدروس: <span id="lessonCount">0</span>
           </p>
         </div>
+
+        <select id="gradeFilter" class="filter-select">
+          <option value="ALL">كل المراحل والسنوات</option>
+        </select>
       </div>
 
       <div id="studentLessonsList" class="lesson-list">
@@ -125,38 +110,50 @@
     </div>
   </section>
 
-  <!-- مربعات الإحصائيات المنفصلة تحت خالص -->
-  <section id="stats-section" class="lessons-section" style="padding-top:35px; padding-bottom:45px; border-top:2px solid var(--brand-secondary);">
-    <div class="lessons-wrap">
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px;">
-        <div style="border:2px solid var(--brand-secondary); padding:16px; text-align:center;">
-          <div style="font-size:0.9rem; font-weight:700; opacity:0.85;">عدد الطلاب</div>
-          <div id="statTotalStudents" style="font-size:1.8rem; font-weight:900; color:var(--brand-secondary);">0</div>
+  <!-- Pop-up الاشتراكات: صندوقان منفصلان (باقات / مفاتيح) -->
+  <div class="modal-backdrop" id="subscriptionsModal">
+    <div class="modal-card subscriptions-popup-card">
+      <div class="modal-header">
+        <h3 class="modal-title">الاشتراكات</h3>
+        <button type="button" class="close-modal" data-close="subscriptionsModal">✕</button>
+      </div>
+
+      <div id="subChoiceView" class="sub-two-boxes">
+        <div class="sub-choice-box" id="chooseBundlesBox">
+          <h4>الباقات</h4>
+          <p>باقات/وحدات دروس مجمعة تفتح دروسها مباشرة بدون خصم مفاتيح.</p>
+          <span class="btn-brutal">الباقات</span>
         </div>
-        <div style="border:2px solid var(--brand-secondary); padding:16px; text-align:center;">
-          <div style="font-size:0.9rem; font-weight:700; opacity:0.85;">ذاكر اليوم</div>
-          <div id="statStudiedToday" style="font-size:1.8rem; font-weight:900; color:var(--brand-secondary);">0</div>
-        </div>
-        <div style="border:2px solid var(--brand-secondary); padding:16px; text-align:center;">
-          <div style="font-size:0.9rem; font-weight:700; opacity:0.85;">طلاب مستمرين</div>
-          <div id="statConsistentStudents" style="font-size:1.8rem; font-weight:900; color:var(--brand-secondary);">0</div>
+
+        <div class="sub-choice-box" id="chooseKeysBox">
+          <h4>المفاتيح</h4>
+          <p>مفاتيح (مثل 10، 5، 3 مفاتيح) تبقى في رصيد حسابك وتفتح درسًا واحدًا للمدة المحددة.</p>
+          <span class="btn-brutal purple-btn">المفاتيح</span>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- Pop-up 1: بيانات الطالب وولي الأمر -->
+      <div id="subItemsView" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap;">
+          <h4 id="subItemsHeading" style="font-size:1.15rem;font-weight:900;"></h4>
+          <button type="button" class="btn-brutal outline" id="backToSubChoiceBtn">رجوع</button>
+        </div>
+        <div id="subItemsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up بيانات الطالب وولي الأمر -->
   <div class="modal-backdrop" id="studentModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">بيانات الاشتراك</h3>
+        <h3 class="modal-title">بيانات الطالب وولي الأمر</h3>
         <button type="button" class="close-modal" data-close="studentModal">✕</button>
       </div>
 
-      <div class="summary-box" id="selectedPackageSummary"></div>
+      <div class="summary-box" id="selectedOfferSummary"></div>
 
       <div class="field-group">
-        <label for="stName">اسم الطالب</label>
+        <label for="stName">اسم الطالب الكامل</label>
         <input type="text" id="stName" placeholder="اكتب اسمك الكامل" />
       </div>
       <div class="field-group">
@@ -173,7 +170,7 @@
     </div>
   </div>
 
-  <!-- Pop-up 2: التحويل ورفع الإيصال -->
+  <!-- Pop-up التحويل ورفع الإيصال -->
   <div class="modal-backdrop" id="transferModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -201,7 +198,7 @@
     </div>
   </div>
 
-  <!-- Pop-up 3: تأكيد الاشتراك على واتساب -->
+  <!-- Pop-up تأكيد الاشتراك على واتساب -->
   <div class="modal-backdrop" id="confirmModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -210,7 +207,7 @@
       </div>
 
       <p style="font-weight:800; margin-bottom:16px;">
-        تم تسجيل طلبك في لوحة الإدارة. للتأكيد على الاشتراك اضغط على الزر التالي لإرسال رسالتك:
+        تم تسجيل طلبك. اضغط على الزر التالي لإرسال رسالة التأكيد على واتساب:
       </p>
 
       <a id="finalWhatsappBtn" href="#" target="_blank" class="btn-brutal" style="width:100%;">
@@ -219,18 +216,56 @@
     </div>
   </div>
 
-  <!-- Pop-up عرض الدرس والأسئلة -->
+  <!-- نافذة إلزام الاسم ورقم الطالب ورقم ولي الأمر -->
+  <div class="modal-backdrop" id="contactRequiredModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">بيانات الطالب وولي الأمر</h3>
+        <button type="button" class="close-modal" data-close="contactRequiredModal">✕</button>
+      </div>
+      <p style="font-weight:800;margin-bottom:12px;">
+        يلزم تسجيل اسم الطالب ورقم تليفونه ورقم هاتف ولي الأمر بدون تكرار:
+      </p>
+      <div class="field-group">
+        <label for="reqStudentName">اسم الطالب</label>
+        <input type="text" id="reqStudentName" placeholder="اكتب اسم الطالب" />
+      </div>
+      <div class="field-group">
+        <label for="reqStudentPhone">رقم تليفون الطالب</label>
+        <input type="tel" id="reqStudentPhone" placeholder="مثال: 01012345678" />
+      </div>
+      <div class="field-group">
+        <label for="reqParentPhone">رقم هاتف ولي الأمر</label>
+        <input type="tel" id="reqParentPhone" placeholder="مثال: 01123456789" />
+      </div>
+      <button type="button" class="btn-brutal" id="saveContactRequiredBtn" style="width:100%;">حفظ ومتابعة</button>
+      <p id="contactReqError" style="color:#DC2626;font-weight:800;margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <!-- Pop-up الدرس والامتحان (إغلاق النافذة أثناء الامتحان يلغي المحاولة) -->
   <div class="modal-backdrop" id="lessonViewerModal">
-    <div class="modal-card" style="max-width:640px;">
+    <div class="modal-card" style="max-width:720px;">
       <div class="modal-header">
         <h3 class="modal-title" id="viewerTitle">تفاصيل الدرس</h3>
-        <button type="button" class="close-modal" data-close="lessonViewerModal">✕</button>
+        <button type="button" class="close-modal" id="closeLessonViewerBtn">✕</button>
       </div>
       <div id="viewerBody" style="font-weight:700;"></div>
     </div>
   </div>
 
-  <!-- Pop-up تسجيل الدخول / حساب -->
+  <!-- Pop-up النتيجة وتقرير نقاط الضعف بالذكاء الاصطناعي فوق الامتحان -->
+  <div class="modal-backdrop" id="examResultModal" style="z-index:260;">
+    <div class="modal-card" style="max-width:700px;">
+      <div class="modal-header">
+        <h3 class="modal-title">نتيجة الاختبار وتقرير نقاط الضعف</h3>
+        <button type="button" class="close-modal" data-close="examResultModal">✕</button>
+      </div>
+      <div id="examResultBody" style="font-weight:700;"></div>
+    </div>
+  </div>
+
+  <!-- Pop-up تسجيل الدخول / إنشاء حساب -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -238,6 +273,18 @@
         <button type="button" class="close-modal" data-close="authModal">✕</button>
       </div>
 
+      <div class="field-group">
+        <label for="authName">اسم الطالب الكامل</label>
+        <input type="text" id="authName" placeholder="اكتب اسم الطالب" />
+      </div>
+      <div class="field-group">
+        <label for="authStudentPhone">رقم تليفون الطالب</label>
+        <input type="tel" id="authStudentPhone" placeholder="مثال: 01012345678" />
+      </div>
+      <div class="field-group">
+        <label for="authParentPhone">رقم هاتف ولي الأمر</label>
+        <input type="tel" id="authParentPhone" placeholder="مثال: 01123456789" />
+      </div>
       <div class="field-group">
         <label for="authEmail">البريد الإلكتروني</label>
         <input type="email" id="authEmail" placeholder="student@example.com" />
@@ -257,7 +304,7 @@
   </div>
 
   <footer class="site-footer">
-    <div>© 2026 <span id="footerName">منصة أيمن أبو سديرة</span></div>
+    <div>© 2027 <span id="footerName">منصة مستر أيمن أبو سديرة</span></div>
     <div>MR. AYMAN</div>
   </footer>
 
@@ -302,13 +349,36 @@
     let waPhone = "201143200302";
     let instaNumber = "غير محدد بعد";
     let instaOwner = "أستاذ أيمن أبو سديرة";
-    let allPackages = [];
+    let geminiApiKey = "AQ.Ab8RN6JITjiH1SaSdoZ07fSn4WnT4Yg-FCdP816RkEQ0Co0RHQ"; //[cite: 1]
+
     let allLessons = [];
+    let allPackages = [];
+    let packagesMap = {};
     let allStudents = {};
-    let selectedPackage = null;
+    let currentUser = null;
+    let selectedOffer = null;
     let receiptDataUrl = "";
     let receiptFileName = "";
-    let currentUserEmail = "";
+    let pendingAfterContact = null;
+    let activeExamInProgress = false;
+    let examStartTime = 0;
+
+    let studentContact = {
+      name: localStorage.getItem("mr_ayman_st_name") || "",
+      phone: localStorage.getItem("mr_ayman_st_phone") || "",
+      parentPhone: localStorage.getItem("mr_ayman_parent_phone") || ""
+    };
+
+    let currentStudentProfile = {
+      credits: 1,
+      accountStatus: "review", // review | approved | rejected | locked
+      expiresAt: 0,
+      trialUsed: false,
+      unlockedLessons: {},
+      unlockedBundles: {},
+      examAttempts: [],
+      studyDays: {}
+    };
 
     const openModal = (id) => document.getElementById(id).classList.add("open");
     const closeModal = (id) => document.getElementById(id).classList.remove("open");
@@ -317,59 +387,200 @@
       btn.onclick = () => closeModal(btn.dataset.close);
     });
 
+    document.getElementById("closeLessonViewerBtn").onclick = () => {
+      if (activeExamInProgress) {
+        const ok = confirm("إغلاق نافذة الامتحان قبل التسليم سيُلغي المحاولة الحالية. هل تريد الإغلاق؟");
+        if (!ok) return;
+        activeExamInProgress = false;
+      }
+      closeModal("lessonViewerModal");
+    };
+
+    const normText = (v = "") => String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const normPhone = (v = "") => String(v || "").replace(/\D/g, "");
+
+    function isDuplicateIdentity({ name, phone, parentPhone, excludeKey = "" }) {
+      const nName = normText(name);
+      const nPhone = normPhone(phone);
+      const nParent = normPhone(parentPhone);
+
+      for (const [sid, st] of Object.entries(allStudents)) {
+        if (excludeKey && sid === excludeKey) continue;
+        if (nName && normText(st.name) === nName) {
+          return "هذا الاسم مسجل بالفعل ولا يُسمح بتكراره.";
+        }
+        if (nPhone && normPhone(st.phone) === nPhone) {
+          return "رقم تليفون الطالب هذا مستخدم بالفعل ولا يُسمح بتكراره.";
+        }
+        if (nParent && normPhone(st.parentPhone) === nParent) {
+          return "رقم هاتف ولي الأمر هذا مستخدم بالفعل ولا يُسمح بتكراره.";
+        }
+      }
+      return "";
+    }
+
+    function getStudentKey(user) {
+      if (user?.uid) return user.uid;
+      if (studentContact.phone) return "phone_" + normPhone(studentContact.phone);
+      return "guest_session";
+    }
+
+    function getAccountStatusLabel(profile) {
+      const exp = Number(profile.expiresAt || 0);
+      if (exp > 0 && exp <= Date.now()) return "الحساب مغلق";
+      if (profile.accountStatus === "locked") return "الحساب مغلق";
+      if (profile.accountStatus === "rejected") return "الحساب مرفوض";
+      if (profile.accountStatus === "approved") return "الحساب مقبول";
+      return "الحساب قابل للمراجعة";
+    }
+
+    function refreshUserStatusUI() {
+      const credits = Number(currentStudentProfile.credits ?? 1);
+      const label = getAccountStatusLabel(currentStudentProfile);
+      document.getElementById("headerKeysCount").textContent = credits;
+      document.getElementById("userKeysDisplay").textContent = credits;
+      document.getElementById("headerAccountState").textContent = label;
+    }
+
+    function hasValidContact() {
+      return Boolean(studentContact.name.trim() && studentContact.phone.trim() && studentContact.parentPhone.trim());
+    }
+
+    function openContactModal(afterAction = null) {
+      pendingAfterContact = afterAction;
+      document.getElementById("reqStudentName").value = studentContact.name || "";
+      document.getElementById("reqStudentPhone").value = studentContact.phone || "";
+      document.getElementById("reqParentPhone").value = studentContact.parentPhone || "";
+      document.getElementById("contactReqError").textContent = "";
+      openModal("contactRequiredModal");
+    }
+
+    document.getElementById("editPhonesBtn").onclick = () => openContactModal(null);
+
+    document.getElementById("saveContactRequiredBtn").onclick = async () => {
+      const name = document.getElementById("reqStudentName").value.trim();
+      const phone = document.getElementById("reqStudentPhone").value.trim();
+      const parentPhone = document.getElementById("reqParentPhone").value.trim();
+
+      if (!name || !phone || !parentPhone) {
+        document.getElementById("contactReqError").textContent = "يجب إدخال اسم الطالب ورقم تليفونه ورقم هاتف ولي الأمر.";
+        return;
+      }
+
+      const key = getStudentKey(currentUser);
+      const dupMsg = isDuplicateIdentity({ name, phone, parentPhone, excludeKey: key });
+      if (dupMsg) {
+        document.getElementById("contactReqError").textContent = dupMsg;
+        return;
+      }
+
+      studentContact = { name, phone, parentPhone };
+      localStorage.setItem("mr_ayman_st_name", name);
+      localStorage.setItem("mr_ayman_st_phone", phone);
+      localStorage.setItem("mr_ayman_parent_phone", parentPhone);
+
+      await update(ref(db, `students/${key}`), {
+        name,
+        phone,
+        parentPhone,
+        email: currentUser?.email || ""
+      }).catch(() => {});
+
+      closeModal("contactRequiredModal");
+      const fn = pendingAfterContact;
+      pendingAfterContact = null;
+      if (typeof fn === "function") await fn();
+    };
+
     const authBadgeBtn = document.getElementById("authBadgeBtn");
     const logoutBtn = document.getElementById("logoutBtn");
     const authMsg = document.getElementById("authMsg");
 
     const openAuth = () => {
       authMsg.textContent = "";
+      document.getElementById("authName").value = studentContact.name || "";
+      document.getElementById("authStudentPhone").value = studentContact.phone || "";
+      document.getElementById("authParentPhone").value = studentContact.parentPhone || "";
       openModal("authModal");
     };
     document.getElementById("openAuthNavBtn").onclick = openAuth;
     authBadgeBtn.onclick = openAuth;
 
-    function getStudentKey(name, phone, email) {
-      const raw = (phone || email || name || "guest").replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, "_");
-      return raw.slice(0, 60) || "guest";
-    }
-
-    async function recordStudyActivity(lessonTitle) {
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const studentName = document.getElementById("stName")?.value.trim() || currentUserEmail || "طالب";
-      const studentPhone = document.getElementById("stPhone")?.value.trim() || "";
-      const key = getStudentKey(studentName, studentPhone, currentUserEmail);
-      const existing = allStudents[key] || {};
-      const prevDays = existing.studyDays || {};
-      const nextDays = { ...prevDays, [todayStr]: true };
-      const streakDays = Object.keys(nextDays).length;
-
-      await set(ref(db, `students/${key}`), {
-        name: studentName,
-        phone: studentPhone,
-        email: currentUserEmail || "",
-        lastStudyDate: todayStr,
-        lastLesson: lessonTitle || "",
-        streakDays,
-        studyDays: nextDays
-      });
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        currentUserEmail = user.email || "";
-        authBadgeBtn.textContent = currentUserEmail;
-        logoutBtn.style.display = "block";
-        recordStudyActivity("دخول المنصة").catch(() => {});
+    async function ensureStudentRecord(user) {
+      const key = getStudentKey(user);
+      const existing = allStudents[key];
+      if (!existing) {
+        const initData = {
+          name: studentContact.name || "",
+          phone: studentContact.phone || "",
+          parentPhone: studentContact.parentPhone || "",
+          email: user?.email || "",
+          credits: 1,
+          accountStatus: "review",
+          expiresAt: 0,
+          trialUsed: false,
+          unlockedLessons: {},
+          unlockedBundles: {},
+          examAttempts: [],
+          streakDays: 0,
+          studyDays: {}
+        };
+        await set(ref(db, `students/${key}`), initData);
+        currentStudentProfile = initData;
       } else {
-        currentUserEmail = "";
+        currentStudentProfile = {
+          credits: Number(existing.credits ?? 1),
+          accountStatus: existing.accountStatus || "review",
+          expiresAt: Number(existing.expiresAt || 0),
+          trialUsed: Boolean(existing.trialUsed),
+          unlockedLessons: existing.unlockedLessons || {},
+          unlockedBundles: existing.unlockedBundles || {},
+          examAttempts: Array.isArray(existing.examAttempts) ? existing.examAttempts : [],
+          studyDays: existing.studyDays || {}
+        };
+      }
+      refreshUserStatusUI();
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        authBadgeBtn.textContent = user.email || "حساب طالب";
+        logoutBtn.style.display = "block";
+        await ensureStudentRecord(user).catch(() => {});
+      } else {
         authBadgeBtn.textContent = "غير مسجل دخول";
         logoutBtn.style.display = "none";
+        const key = getStudentKey(null);
+        const existing = allStudents[key];
+        currentStudentProfile = existing ? {
+          credits: Number(existing.credits ?? 1),
+          accountStatus: existing.accountStatus || "review",
+          expiresAt: Number(existing.expiresAt || 0),
+          trialUsed: Boolean(existing.trialUsed),
+          unlockedLessons: existing.unlockedLessons || {},
+          unlockedBundles: existing.unlockedBundles || {},
+          examAttempts: Array.isArray(existing.examAttempts) ? existing.examAttempts : [],
+          studyDays: existing.studyDays || {}
+        } : {
+          credits: 1,
+          accountStatus: "review",
+          expiresAt: 0,
+          trialUsed: false,
+          unlockedLessons: {},
+          unlockedBundles: {},
+          examAttempts: [],
+          studyDays: {}
+        };
+        refreshUserStatusUI();
       }
     });
 
     document.getElementById("loginBtn").onclick = async () => {
       try {
-        await signInWithEmailAndPassword(auth, document.getElementById("authEmail").value.trim(), document.getElementById("authPassword").value);
+        const email = document.getElementById("authEmail").value.trim();
+        const password = document.getElementById("authPassword").value;
+        await signInWithEmailAndPassword(auth, email, password);
         authMsg.textContent = "تم تسجيل الدخول بنجاح.";
         setTimeout(() => closeModal("authModal"), 500);
       } catch (e) {
@@ -378,8 +589,46 @@
     };
 
     document.getElementById("signupBtn").onclick = async () => {
+      const name = document.getElementById("authName").value.trim();
+      const phone = document.getElementById("authStudentPhone").value.trim();
+      const parentPhone = document.getElementById("authParentPhone").value.trim();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+
+      if (!name || !phone || !parentPhone) {
+        authMsg.textContent = "من فضلك أدخل اسم الطالب ورقم تليفونه ورقم هاتف ولي الأمر.";
+        return;
+      }
+
+      const dupMsg = isDuplicateIdentity({ name, phone, parentPhone });
+      if (dupMsg) {
+        authMsg.textContent = dupMsg;
+        return;
+      }
+
       try {
-        await createUserWithEmailAndPassword(auth, document.getElementById("authEmail").value.trim(), document.getElementById("authPassword").value);
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        studentContact = { name, phone, parentPhone };
+        localStorage.setItem("mr_ayman_st_name", name);
+        localStorage.setItem("mr_ayman_st_phone", phone);
+        localStorage.setItem("mr_ayman_parent_phone", parentPhone);
+
+        await set(ref(db, `students/${cred.user.uid}`), {
+          name,
+          phone,
+          parentPhone,
+          email,
+          credits: 1,
+          accountStatus: "review",
+          expiresAt: 0,
+          trialUsed: false,
+          unlockedLessons: {},
+          unlockedBundles: {},
+          examAttempts: [],
+          streakDays: 0,
+          studyDays: {}
+        });
+
         authMsg.textContent = "تم إنشاء الحساب بنجاح.";
         setTimeout(() => closeModal("authModal"), 500);
       } catch (e) {
@@ -409,6 +658,7 @@
       if (theme.hoverColor) root.style.setProperty("--hover-color", theme.hoverColor);
     }
 
+    const heroSection = document.querySelector(".hero");
     const bounceCanvas = document.getElementById("bouncingLettersCanvas");
     const bCtx = bounceCanvas.getContext("2d");
 
@@ -416,29 +666,29 @@
     let bounceEnabled = false;
     let bounceColor = "#FFFFFF";
     let bounceChars = "أبجدهوزحطيكلمنسعفصقرشتثخذضظغ";
-    let bounceCount = 24;
+    let bounceCount = 18;
     let bounceItems = [];
 
     function resizeBounceCanvas() {
-      bounceCanvas.width = window.innerWidth;
-      bounceCanvas.height = window.innerHeight;
+      bounceCanvas.width = heroSection.clientWidth || window.innerWidth;
+      bounceCanvas.height = heroSection.clientHeight || window.innerHeight;
     }
     window.addEventListener("resize", resizeBounceCanvas);
     resizeBounceCanvas();
 
-    function initBounceItems(count = 24) {
+    function initBounceItems(count = 18) {
       const arabicOnly = bounceChars.match(/[\u0600-\u06FF]/g) || "أبجدهوزحطيكلمنسعفصقرشتثخذضظغ".split("");
       bounceItems = [];
       for (let i = 0; i < count; i++) {
-        const size = Math.floor(Math.random() * 26) + 22;
+        const size = Math.floor(Math.random() * 24) + 22;
         bounceItems.push({
           char: arabicOnly[Math.floor(Math.random() * arabicOnly.length)],
           x: Math.random() * Math.max(80, bounceCanvas.width - 80) + 40,
           y: Math.random() * Math.max(80, bounceCanvas.height - 80) + 40,
-          vx: (Math.random() * 2.2 + 0.8) * (Math.random() < 0.5 ? 1 : -1),
-          vy: (Math.random() * 2.2 + 0.8) * (Math.random() < 0.5 ? 1 : -1),
+          vx: (Math.random() * 2 + 0.8) * (Math.random() < 0.5 ? 1 : -1),
+          vy: (Math.random() * 2 + 0.8) * (Math.random() < 0.5 ? 1 : -1),
           size,
-          alpha: Math.random() * 0.35 + 0.18
+          alpha: Math.random() * 0.14 + 0.08
         });
       }
     }
@@ -475,10 +725,11 @@
       bounceEnabled = Boolean(cfg.enabled);
       bounceColor = cfg.color || "#FFFFFF";
       if (cfg.letters && cfg.letters.trim()) bounceChars = cfg.letters.trim();
-      const nextCount = Number(cfg.count) || 24;
+      const nextCount = Number(cfg.count) || 18;
 
       if (bounceEnabled) {
         bounceCanvas.style.display = "block";
+        resizeBounceCanvas();
         if (!bounceItems.length || nextCount !== bounceCount) {
           bounceCount = nextCount;
           initBounceItems(bounceCount);
@@ -497,171 +748,444 @@
 
     onValue(ref(db, "settings"), (snap) => {
       const s = snap.val() || {};
-      const name = s.platformName || "منصة أيمن أبو سديرة";
-      document.getElementById("platformTitle").textContent = name.replace("منصة ", "");
-      document.getElementById("footerName").textContent = name;
+      const fullName = s.platformName || "منصة مستر أيمن أبو سديرة";
+      document.getElementById("heroLine1").textContent = s.heroLine1 || "منصة";
+      document.getElementById("heroLine2").textContent = s.heroLine2 || "مستر";
+      document.getElementById("heroLine3").textContent = s.heroLine3 || "أيمن أبو سديرة";
+      document.getElementById("footerName").textContent = fullName;
       if (s.subtitle) document.getElementById("platformSubtitle").textContent = s.subtitle;
+      if (s.teacherImageUrl) {
+        document.getElementById("teacherAvatarImg").src = s.teacherImageUrl;
+      }
+      if (s.geminiApiKey) geminiApiKey = s.geminiApiKey.trim();
       instaNumber = s.instapayNumber || "غير محدد بعد";
       instaOwner = s.instapayName || "أستاذ أيمن أبو سديرة";
       waPhone = String(s.whatsappPhone || "201143200302").replace(/\D/g, "") || "201143200302";
+      const helpMsg = encodeURIComponent("مرحباً مستر أيمن أبو سديرة، أحتاج مساعدة بخصوص المنصة.");
+      document.getElementById("helpWhatsappLink").href = `https://wa.me/${waPhone}?text=${helpMsg}`;
+
       if (s.theme) applyThemeColors(s.theme);
       if (s.bouncingLetters) applyBounceSettings(s.bouncingLetters);
     });
 
-    function renderStats() {
-      const studentsArr = Object.values(allStudents || {});
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const totalStudents = studentsArr.length;
-      const studiedToday = studentsArr.filter((st) => st.lastStudyDate === todayStr || (st.studyDays && st.studyDays[todayStr])).length;
-      const consistentStudents = studentsArr.filter((st) => (Number(st.streakDays) || Object.keys(st.studyDays || {}).length) >= 2).length;
+    // نافذة الاشتراكات: صندوقان منفصلان (باقات أو مفاتيح)
+    const subChoiceView = document.getElementById("subChoiceView");
+    const subItemsView = document.getElementById("subItemsView");
+    const subItemsHeading = document.getElementById("subItemsHeading");
+    const subItemsGrid = document.getElementById("subItemsGrid");
 
-      document.getElementById("statTotalStudents").textContent = totalStudents;
-      document.getElementById("statStudiedToday").textContent = studiedToday;
-      document.getElementById("statConsistentStudents").textContent = consistentStudents;
+    function openSubscriptionsModal() {
+      subChoiceView.style.display = "grid";
+      subItemsView.style.display = "none";
+      openModal("subscriptionsModal");
     }
 
-    onValue(ref(db, "students"), (snap) => {
-      allStudents = snap.val() || {};
-      renderStats();
-    });
+    document.getElementById("openSubscriptionsBtn").onclick = openSubscriptionsModal;
+    document.getElementById("heroOpenSubscriptionsBtn").onclick = openSubscriptionsModal;
 
-    const packageList = document.getElementById("packageList");
-    const gradeFilter = document.getElementById("gradeFilter");
-    const pkgCountEl = document.getElementById("pkgCount");
+    document.getElementById("backToSubChoiceBtn").onclick = () => {
+      subChoiceView.style.display = "grid";
+      subItemsView.style.display = "none";
+    };
 
-    function renderPackages() {
-      const selected = gradeFilter.value;
-      const activePkgs = allPackages.filter((p) => p.active !== false);
-      pkgCountEl.textContent = activePkgs.length;
+    function hasOpenedAnyLessonWithKey() {
+      const entries = Object.values(currentStudentProfile.unlockedLessons || {});
+      return entries.some((e) => e && e.viaKey);
+    }
 
-      const filtered = activePkgs.filter((p) => selected === "ALL" || p.grade === selected);
-      if (!filtered.length) {
-        packageList.innerHTML = `<div class="lesson-row"><span class="lesson-index">01</span><div><div class="lesson-title">لا توجد باقات متاحة حاليًا</div></div></div>`;
+    function renderOfferCategory(mode) {
+      subChoiceView.style.display = "none";
+      subItemsView.style.display = "block";
+      const activeItems = allPackages.filter((p) => p.active !== false && (p.kind || "bundle") === mode);
+      subItemsHeading.textContent = mode === "bundle" ? "الباقات" : "المفاتيح";
+
+      if (!activeItems.length) {
+        subItemsGrid.innerHTML = `<div style="border:2px solid #000;padding:16px;font-weight:800;">لا توجد عناصر متاحة في هذا القسم حاليًا.</div>`;
         return;
       }
 
-      packageList.innerHTML = filtered.map((pkg, idx) => {
-        const num = String(idx + 1).padStart(2, "0");
-        const priceVal = Number(pkg.price) || 0;
-        const isFree = priceVal === 0;
-        const priceLabel = isFree ? "مجاني" : `${priceVal} جنيه`;
-        const linkedCount = allLessons.filter((l) => l.packageId === pkg.id).length;
-        const actionLabel = isFree ? "دخول الباقة المجانية ←" : "اشتراك";
-
+      subItemsGrid.innerHTML = activeItems.map((item) => {
+        const priceVal = Number(item.price) || 0;
+        const keysCount = Math.max(1, Number(item.keysCount || 1));
+        const durationText = item.durationText || `${keysCount} مفتاح`;
         return `
-          <div class="lesson-row">
-            <span class="lesson-index">${num}</span>
+          <div style="border:2px solid #000;padding:16px;background:#F8FAFC;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
             <div>
-              <div class="lesson-title">${pkg.title || "باقة بدون عنوان"}</div>
-              <div class="lesson-meta-desc">المرحلة: ${pkg.grade || "-"} • المدة: ${pkg.duration || "-"} • عدد الدروس المرتبطة: ${linkedCount}</div>
-              <div class="lesson-tags">
-                <span class="tag price">التكلفة: ${priceLabel}</span>
-                <span class="tag">${pkg.grade || "عام"}</span>
-                <span class="tag">${pkg.duration || "-"}</span>
-              </div>
+              <div style="font-size:1.15rem;font-weight:900;margin-bottom:6px;">${item.title || "عرض"}</div>
+              <div style="font-size:0.9rem;font-weight:700;margin-bottom:4px;">المرحلة: ${item.grade || "-"}</div>
+              <div style="font-size:0.9rem;font-weight:700;margin-bottom:4px;">المدة: ${durationText}</div>
+              ${mode === "keys" ? `<div style="font-size:0.9rem;font-weight:700;margin-bottom:8px;">عدد المفاتيح: ${keysCount} مفتاح</div>` : ""}
+              <div style="font-size:1.1rem;font-weight:900;color:#7C3AED;">${priceVal > 0 ? `${priceVal} جنيه` : "مجاني"}</div>
             </div>
-            <button type="button" class="btn-brutal purple-btn" data-pkg="${pkg.id}">${actionLabel}</button>
+            <button type="button" class="btn-brutal" data-pick-offer="${item.id}" style="width:100%;">
+              ${priceVal === 0 ? "تفعيل" : "اشتراك"}
+            </button>
           </div>
         `;
       }).join("");
 
-      packageList.querySelectorAll("[data-pkg]").forEach((btn) => {
+      subItemsGrid.querySelectorAll("[data-pick-offer]").forEach((btn) => {
         btn.onclick = async () => {
-          const pkg = activePkgs.find((p) => p.id === btn.dataset.pkg);
-          if (!pkg) return;
-          const priceVal = Number(pkg.price) || 0;
+          const offer = activeItems.find((p) => p.id === btn.dataset.pickOffer);
+          if (!offer) return;
 
-          if (priceVal === 0) {
-            await recordStudyActivity(`باقة مجانية: ${pkg.title}`).catch(() => {});
-            document.getElementById("lessons-section").scrollIntoView({ behavior: "smooth" });
+          if ((offer.kind || "bundle") === "bundle" && hasOpenedAnyLessonWithKey()) {
+            alert("لا يمكن شراء الباقة/الوحدة بعد فتح الدروس بالمفاتيح.");
             return;
           }
 
-          selectedPackage = pkg;
-          const linkedCount = allLessons.filter((l) => l.packageId === pkg.id).length;
-          document.getElementById("selectedPackageSummary").innerHTML = `
-            <div>الباقة: <strong>${pkg.title}</strong></div>
-            <div>المرحلة: <strong>${pkg.grade || "-"}</strong> • المدة: <strong>${pkg.duration || "-"}</strong> • الدروس: <strong>${linkedCount}</strong></div>
-            <div>التكلفة: <strong>${priceVal} جنيه</strong></div>
+          selectedOffer = offer;
+
+          if ((Number(offer.price) || 0) === 0) {
+            if (!hasValidContact()) {
+              openContactModal(() => grantFreeOffer(offer));
+              return;
+            }
+            await grantFreeOffer(offer);
+            return;
+          }
+
+          document.getElementById("selectedOfferSummary").innerHTML = `
+            <div>الاختيار: <strong>${offer.title}</strong> (${(offer.kind || "bundle") === "keys" ? "مفاتيح" : "باقة"})</div>
+            <div>السعر: <strong>${Number(offer.price) || 0} جنيه</strong></div>
           `;
+          document.getElementById("stName").value = studentContact.name || "";
+          document.getElementById("stPhone").value = studentContact.phone || "";
+          document.getElementById("parentPhone").value = studentContact.parentPhone || "";
           document.getElementById("step1Error").textContent = "";
+          closeModal("subscriptionsModal");
           openModal("studentModal");
         };
       });
     }
 
+    document.getElementById("chooseBundlesBox").onclick = () => renderOfferCategory("bundle");
+    document.getElementById("chooseKeysBox").onclick = () => renderOfferCategory("keys");
+
+    async function grantFreeOffer(offer) {
+      const key = getStudentKey(currentUser);
+      const isKeys = (offer.kind || "bundle") === "keys";
+      const addKeys = isKeys ? Math.max(1, Number(offer.keysCount || 1)) : 0;
+      const nextBundles = { ...(currentStudentProfile.unlockedBundles || {}) };
+      if (!isKeys) nextBundles[offer.id] = true;
+
+      await update(ref(db, `students/${key}`), {
+        name: studentContact.name,
+        phone: studentContact.phone,
+        parentPhone: studentContact.parentPhone,
+        credits: Number(currentStudentProfile.credits ?? 1) + addKeys,
+        unlockedBundles: nextBundles
+      });
+      closeModal("subscriptionsModal");
+      alert("تمت الإضافة إلى حسابك.");
+    }
+
     onValue(ref(db, "packages"), (snap) => {
       const data = snap.val() || {};
+      packagesMap = data;
       allPackages = Object.entries(data).map(([id, item]) => ({ id, ...item }));
-      const grades = [...new Set(allPackages.filter((p) => p.active !== false && p.grade).map((p) => p.grade))];
-      const prev = gradeFilter.value;
-      gradeFilter.innerHTML = `<option value="ALL">كل المراحل والسنوات</option>` + grades.map((g) => `<option value="${g}">${g}</option>`).join("");
-      if ([...gradeFilter.options].some((o) => o.value === prev)) gradeFilter.value = prev;
-      renderPackages();
+      renderStudentLessons();
     });
 
-    gradeFilter.onchange = renderPackages;
+    onValue(ref(db, "students"), (snap) => {
+      allStudents = snap.val() || {};
+      const key = getStudentKey(currentUser);
+      if (allStudents[key]) {
+        currentStudentProfile = {
+          credits: Number(allStudents[key].credits ?? 1),
+          accountStatus: allStudents[key].accountStatus || "review",
+          expiresAt: Number(allStudents[key].expiresAt || 0),
+          trialUsed: Boolean(allStudents[key].trialUsed),
+          unlockedLessons: allStudents[key].unlockedLessons || {},
+          unlockedBundles: allStudents[key].unlockedBundles || {},
+          examAttempts: Array.isArray(allStudents[key].examAttempts) ? allStudents[key].examAttempts : [],
+          studyDays: allStudents[key].studyDays || {}
+        };
+        refreshUserStatusUI();
+        renderStudentLessons();
+      }
+    });
+
+    function isAccountBlockedByExpiry() {
+      const exp = Number(currentStudentProfile.expiresAt || 0);
+      if (exp > 0 && exp <= Date.now()) return true;
+      return currentStudentProfile.accountStatus === "locked" || currentStudentProfile.accountStatus === "rejected";
+    }
+
+    function isLessonCurrentlyUnlocked(lesson) {
+      if (lesson.packageId && currentStudentProfile.unlockedBundles?.[lesson.packageId]) {
+        return true;
+      }
+      const entry = currentStudentProfile.unlockedLessons?.[lesson.id];
+      if (!entry) return false;
+      return Number(entry.expiresAt || 0) > Date.now();
+    }
+
+    async function authorizeAndOpenLesson(lesson) {
+      if (isAccountBlockedByExpiry()) {
+        alert("الحساب مغلق أو مرفوض أو انتهت مدة تفعيله.");
+        return;
+      }
+
+      if (!hasValidContact()) {
+        openContactModal(() => authorizeAndOpenLesson(lesson));
+        return;
+      }
+
+      const key = getStudentKey(currentUser);
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const nextDays = { ...(currentStudentProfile.studyDays || {}), [todayStr]: true };
+      const accessDays = Math.max(1, Number(lesson.accessDays || 7));
+      const hasBundleAccess = Boolean(lesson.packageId && currentStudentProfile.unlockedBundles?.[lesson.packageId]);
+      const alreadyUnlocked = isLessonCurrentlyUnlocked(lesson);
+
+      let credits = Number(currentStudentProfile.credits ?? 1);
+      let trialUsed = Boolean(currentStudentProfile.trialUsed);
+      let unlockedLessons = { ...(currentStudentProfile.unlockedLessons || {}) };
+
+      if (!alreadyUnlocked && !hasBundleAccess) {
+        if (!trialUsed && credits >= 1) {
+          credits = Math.max(0, credits - 1);
+          trialUsed = true;
+          unlockedLessons[lesson.id] = {
+            unlockedAt: Date.now(),
+            expiresAt: Date.now() + accessDays * 86400000,
+            viaKey: true
+          };
+        } else {
+          if (credits < 1) {
+            alert("لا يوجد لديك مفاتيح كافية في الحساب. افتح الاشتراكات لاختيار مفاتيح.");
+            openSubscriptionsModal();
+            return;
+          }
+          credits = Math.max(0, credits - 1);
+          unlockedLessons[lesson.id] = {
+            unlockedAt: Date.now(),
+            expiresAt: Date.now() + accessDays * 86400000,
+            viaKey: true
+          };
+        }
+      }
+
+      const updatedProfile = {
+        name: studentContact.name,
+        phone: studentContact.phone,
+        parentPhone: studentContact.parentPhone,
+        email: currentUser?.email || "",
+        credits,
+        accountStatus: currentStudentProfile.accountStatus || "review",
+        expiresAt: Number(currentStudentProfile.expiresAt || 0),
+        trialUsed,
+        unlockedLessons,
+        unlockedBundles: currentStudentProfile.unlockedBundles || {},
+        examAttempts: currentStudentProfile.examAttempts || [],
+        lastStudyDate: todayStr,
+        lastLesson: lesson.title || "",
+        streakDays: Object.keys(nextDays).length,
+        studyDays: nextDays
+      };
+
+      await set(ref(db, `students/${key}`), updatedProfile);
+      currentStudentProfile = updatedProfile;
+      refreshUserStatusUI();
+
+      const expTime = unlockedLessons[lesson.id]?.expiresAt || (Date.now() + accessDays * 86400000);
+      renderLessonAndExamModal(lesson, expTime, hasBundleAccess);
+    }
+
+    async function analyzeMistakesWithGemini(lessonTitle, wrongItems, score, total) {
+      if (!wrongItems.length) {
+        return "ممتاز! أجبت عن جميع الأسئلة بشكل صحيح دون أخطاء.";
+      }
+      if (!geminiApiKey) {
+        return "لم يتم ضبط مفتاح Gemini API Key لتحليل الأخطاء.";
+      }
+
+      const prompt = [
+        `أنت معلم مساعد في منصة "${lessonTitle}".`,
+        `درجة الطالب: ${score} من ${total}.`,
+        `فيما يلي الأسئلة التي أخطأ فيها الطالب:`,
+        ...wrongItems.map((w, i) => `${i + 1}) السؤال: ${w.question} | إجابة الطالب: ${w.chosenText} | الإجابة الصحيحة: ${w.correctText}`),
+        `المطلوب بالعربية: حدد نقاط الضعف، وصحح كل خطأ، واشرح لماذا الإجابة الصحيحة هي الصحيحة وكيف يتم حلها.`
+      ].join("\n");
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        }
+      );
+
+      if (!res.ok) {
+        return "تعذّر الاتصال بخدمة التحليل الذكي حاليًا.";
+      }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      return text.trim() || "لم يرد تحليل إضافي.";
+    }
+
+    function renderLessonAndExamModal(lesson, expiresAt, hasBundleAccess = false) {
+      const mcqList = Array.isArray(lesson.mcqQuestions) ? lesson.mcqQuestions : [];
+      const remainingDays = Math.max(1, Math.ceil((expiresAt - Date.now()) / 86400000));
+      activeExamInProgress = mcqList.length > 0;
+      examStartTime = Date.now();
+
+      document.getElementById("viewerTitle").textContent = lesson.title || "تفاصيل الدرس";
+      document.getElementById("viewerBody").innerHTML = `
+        <p style="margin-bottom:10px;color:#4C1D95;">
+          ${hasBundleAccess ? "متاح عبر الباقة" : `الدرس متاح لمدة <strong>${remainingDays}</strong> يوم`} • المدة: ${lesson.duration || "-"}
+        </p>
+        ${lesson.coverUrl ? `<img src="${lesson.coverUrl}" alt="غلاف الدرس" style="width:100%;max-height:320px;object-fit:contain;background:#000;border:2px solid #000;margin-bottom:12px;" />` : ""}
+        ${lesson.videoUrl ? `<p style="margin-bottom:16px;"><a href="${lesson.videoUrl}" target="_blank" class="btn-brutal">مشاهدة الفيديو ←</a></p>` : ""}
+        <div style="border-top:2px solid #000;padding-top:14px;">
+          <h4 style="margin-bottom:12px;font-size:1.1rem;">الامتحان (MCQ)</h4>
+          ${
+            mcqList.length
+              ? mcqList.map((q, qIdx) => `
+                <div style="border:2px solid #000;padding:12px;margin-bottom:12px;background:#F8FAFC;">
+                  <div style="font-weight:900;margin-bottom:8px;">${qIdx + 1}. ${q.question || ""}</div>
+                  ${(q.options || []).map((opt, oIdx) => `
+                    <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer;font-weight:700;">
+                      <input type="radio" name="mcq_q_${qIdx}" value="${oIdx}" />
+                      <span>${opt || ""}</span>
+                    </label>
+                  `).join("")}
+                </div>
+              `).join("") + `<button type="button" class="btn-brutal" id="submitMcqQuizBtn" style="width:100%;">تسليم الامتحان وعرض النتيجة</button>`
+              : "<p>لا توجد أسئلة MCQ مضافة لهذا الدرس بعد.</p>"
+          }
+        </div>
+      `;
+
+      openModal("lessonViewerModal");
+
+      const submitQuizBtn = document.getElementById("submitMcqQuizBtn");
+      if (submitQuizBtn) {
+        submitQuizBtn.onclick = async () => {
+          let score = 0;
+          const wrongItems = [];
+          const total = mcqList.length;
+
+          mcqList.forEach((q, qIdx) => {
+            const correctIdx = Number(q.correctIndex ?? 0);
+            const chosen = document.querySelector(`input[name="mcq_q_${qIdx}"]:checked`);
+            const chosenIdx = chosen ? Number(chosen.value) : -1;
+            if (chosenIdx === correctIdx) {
+              score += 1;
+            } else {
+              wrongItems.push({
+                question: q.question || "",
+                chosenText: chosenIdx >= 0 ? (q.options?.[chosenIdx] || "غير محدد") : "لم يتم الاختيار",
+                correctText: q.options?.[correctIdx] || ""
+              });
+            }
+          });
+
+          activeExamInProgress = false;
+          const elapsedSec = Math.max(1, Math.round((Date.now() - examStartTime) / 1000));
+          const durationLabel = elapsedSec >= 60
+            ? `${Math.floor(elapsedSec / 60)} دقيقة و${elapsedSec % 60} ثانية`
+            : `${elapsedSec} ثانية`;
+          const passed = total > 0 && score >= Math.ceil(total * 0.5);
+
+          document.getElementById("examResultBody").innerHTML = `
+            <div style="border:2px solid #000;padding:14px;background:#F3E8FF;margin-bottom:14px;">
+              <div style="font-size:1.25rem;font-weight:900;">النتيجة: ${score} من ${total}</div>
+              <div style="font-weight:800;color:${passed ? "#15803D" : "#DC2626"};">الحالة: ${passed ? "نجح" : "يحتاج مراجعة"} • الوقت: ${durationLabel}</div>
+            </div>
+            <div id="aiFeedbackBox" style="border:2px solid #000;padding:14px;background:#F8FAFC;white-space:pre-line;line-height:1.7;">
+              جاري تحليل نقاط الضعف وشرح الأخطاء...
+            </div>
+          `;
+          openModal("examResultModal");
+
+          const analysis = await analyzeMistakesWithGemini(lesson.title || "الدرس", wrongItems, score, total);
+          const aiBox = document.getElementById("aiFeedbackBox");
+          if (aiBox) aiBox.textContent = analysis;
+
+          const key = getStudentKey(currentUser);
+          const nextAttempts = [
+            ...(currentStudentProfile.examAttempts || []),
+            {
+              examTitle: lesson.title || "امتحان",
+              score,
+              total,
+              passed,
+              durationLabel,
+              aiAnalysis: analysis,
+              date: new Date().toISOString().slice(0, 16).replace("T", " ")
+            }
+          ];
+          await update(ref(db, `students/${key}`), { examAttempts: nextAttempts }).catch(() => {});
+          currentStudentProfile.examAttempts = nextAttempts;
+        };
+      }
+    }
 
     const studentLessonsList = document.getElementById("studentLessonsList");
+    const gradeFilter = document.getElementById("gradeFilter");
     const lessonCountEl = document.getElementById("lessonCount");
 
     function renderStudentLessons() {
       const activeLessons = allLessons.filter((l) => l.active !== false);
-      lessonCountEl.textContent = activeLessons.length;
+      const grades = [...new Set(activeLessons.map((l) => l.grade).filter(Boolean))];
+      const prevGrade = gradeFilter.value;
+      gradeFilter.innerHTML = `<option value="ALL">كل المراحل والسنوات</option>` + grades.map((g) => `<option value="${g}">${g}</option>`).join("");
+      if ([...gradeFilter.options].some((o) => o.value === prevGrade)) gradeFilter.value = prevGrade;
 
-      if (!activeLessons.length) {
-        studentLessonsList.innerHTML = `<div class="lesson-row"><span class="lesson-index">01</span><div><div class="lesson-title">لا توجد دروس مضافة بعد</div></div></div>`;
+      const filtered = activeLessons.filter((l) => gradeFilter.value === "ALL" || l.grade === gradeFilter.value);
+      lessonCountEl.textContent = filtered.length;
+
+      if (!filtered.length) {
+        studentLessonsList.innerHTML = `<div class="lesson-row"><span class="lesson-index">01</span><div><div class="lesson-title">لا توجد دروس متاحة حاليًا</div></div></div>`;
         return;
       }
 
-      studentLessonsList.innerHTML = activeLessons.map((lesson, idx) => {
+      studentLessonsList.innerHTML = filtered.map((lesson, idx) => {
         const num = String(idx + 1).padStart(2, "0");
-        const qLines = (lesson.questions || "").split("\n").map((s) => s.trim()).filter(Boolean);
+        const qCount = Array.isArray(lesson.mcqQuestions) ? lesson.mcqQuestions.length : 0;
+        const unlockedNow = isLessonCurrentlyUnlocked(lesson);
+        const pkgName = lesson.packageId && packagesMap[lesson.packageId] ? packagesMap[lesson.packageId].title : "";
+
         return `
           <div class="lesson-row">
             <span class="lesson-index">${num}</span>
             <div>
               <div class="lesson-title">${lesson.title || "درس"}</div>
               <div class="lesson-meta-desc">
-                ${lesson.grade || "-"} • المدة: ${lesson.duration || "-"} • عدد الأسئلة: ${qLines.length}
+                ${lesson.grade || "-"} • المدة: ${lesson.duration || "-"} • إتاحة الدرس: ${Number(lesson.accessDays || 7)} أيام • ${qCount} سؤال MCQ
               </div>
               <div class="lesson-tags">
-                ${lesson.packageTitle ? `<span class="tag price">باقة: ${lesson.packageTitle}</span>` : ""}
-                <span class="tag">${lesson.videoUrl ? "يوجد فيديو" : "بدون رابط فيديو"}</span>
-                <span class="tag">${qLines.length} سؤال</span>
+                ${pkgName ? `<span class="tag price">${pkgName}</span>` : ""}
+                <span class="tag">${unlockedNow ? "متاح على حسابك" : "يحتاج مفتاح أو باقة"}</span>
               </div>
             </div>
-            <button type="button" class="btn-brutal purple-btn" data-openlesson="${lesson.id}">فتح الدرس والأسئلة</button>
+            <button type="button" class="btn-brutal purple-btn" data-openlesson="${lesson.id}">
+              ${unlockedNow ? "دخول الدرس" : "فتح الدرس"}
+            </button>
           </div>
         `;
       }).join("");
 
       studentLessonsList.querySelectorAll("[data-openlesson]").forEach((btn) => {
         btn.onclick = async () => {
-          const l = activeLessons.find((item) => item.id === btn.dataset.openlesson);
+          const l = filtered.find((item) => item.id === btn.dataset.openlesson);
           if (!l) return;
-          await recordStudyActivity(l.title || "درس").catch(() => {});
-          const qLines = (l.questions || "").split("\n").map((s) => s.trim()).filter(Boolean);
-          document.getElementById("viewerTitle").textContent = l.title || "تفاصيل الدرس";
-          document.getElementById("viewerBody").innerHTML = `
-            ${l.coverUrl ? `<img src="${l.coverUrl}" alt="غلاف الدرس" style="width:100%; max-height:220px; object-fit:cover; border:2px solid #000; margin-bottom:12px;" />` : ""}
-            <p style="margin-bottom:10px;">المدة: ${l.duration || "-"} | المرحلة: ${l.grade || "-"}</p>
-            ${l.videoUrl ? `<p style="margin-bottom:14px;"><a href="${l.videoUrl}" target="_blank" class="btn-brutal">مشاهدة الفيديو ←</a></p>` : "<p style='margin-bottom:14px;'>لم يتم إضافة رابط فيديو لهذا الدرس.</p>"}
-            <div style="border-top:2px solid #000; padding-top:12px;">
-              <h4 style="margin-bottom:8px;">أسئلة الدرس:</h4>
-              ${qLines.length ? `<ul style="padding-right:18px;">${qLines.map((q) => `<li style="margin-bottom:6px;">${q}</li>`).join("")}</ul>` : "<p>لا توجد أسئلة مضافة لهذا الدرس.</p>"}
-            </div>
-          `;
-          openModal("lessonViewerModal");
+          await authorizeAndOpenLesson(l);
         };
       });
     }
+
+    gradeFilter.onchange = renderStudentLessons;
 
     onValue(ref(db, "lessons"), (snap) => {
       const data = snap.val() || {};
       allLessons = Object.entries(data).map(([id, item]) => ({ id, ...item }));
       renderStudentLessons();
-      renderPackages();
     });
 
     document.getElementById("nextToTransferBtn").onclick = () => {
@@ -674,7 +1198,19 @@
         return;
       }
 
-      const priceVal = Number(selectedPackage?.price) || 0;
+      const key = getStudentKey(currentUser);
+      const dupMsg = isDuplicateIdentity({ name: stName, phone: stPhone, parentPhone, excludeKey: key });
+      if (dupMsg) {
+        document.getElementById("step1Error").textContent = dupMsg;
+        return;
+      }
+
+      studentContact = { name: stName, phone: stPhone, parentPhone };
+      localStorage.setItem("mr_ayman_st_name", stName);
+      localStorage.setItem("mr_ayman_st_phone", stPhone);
+      localStorage.setItem("mr_ayman_parent_phone", parentPhone);
+
+      const priceVal = Number(selectedOffer?.price) || 0;
       document.getElementById("transferAmount").textContent = `${priceVal} جنيه`;
       document.getElementById("transferNumber").textContent = instaNumber;
       document.getElementById("transferOwner").textContent = instaOwner;
@@ -706,15 +1242,20 @@
       const stName = document.getElementById("stName").value.trim();
       const stPhone = document.getElementById("stPhone").value.trim();
       const parentPhone = document.getElementById("parentPhone").value.trim();
-      const priceVal = Number(selectedPackage?.price) || 0;
+      const priceVal = Number(selectedOffer?.price) || 0;
+      const isKeys = (selectedOffer?.kind || "bundle") === "keys";
+      const keysCount = isKeys ? Math.max(1, Number(selectedOffer?.keysCount || 1)) : 0;
 
       const orderData = {
         studentName: stName,
         studentPhone: stPhone,
         parentPhone,
-        userEmail: currentUserEmail || "زائر",
-        packageId: selectedPackage?.id || "",
-        packageTitle: selectedPackage?.title || "",
+        userEmail: currentUser?.email || "زائر",
+        studentKey: getStudentKey(currentUser),
+        offerId: selectedOffer?.id || "",
+        offerKind: selectedOffer?.kind || "bundle",
+        packageTitle: selectedOffer?.title || "",
+        keysCount,
         price: priceVal,
         receiptFileName,
         receiptDataUrl,
@@ -724,16 +1265,20 @@
 
       try {
         await set(push(ref(db, "orders")), orderData);
-        const studentKey = getStudentKey(stName, stPhone, currentUserEmail);
+        const studentKey = getStudentKey(currentUser);
         const todayStr = new Date().toISOString().slice(0, 10);
-        const prevDays = allStudents[studentKey]?.studyDays || {};
-        const nextDays = { ...prevDays, [todayStr]: true };
+        const existingSt = allStudents[studentKey] || {};
+        const nextDays = { ...(existingSt.studyDays || {}), [todayStr]: true };
         await set(ref(db, `students/${studentKey}`), {
+          ...existingSt,
           name: stName,
           phone: stPhone,
           parentPhone,
-          email: currentUserEmail || "",
-          packageTitle: selectedPackage?.title || "",
+          email: currentUser?.email || existingSt.email || "",
+          credits: Number(existingSt.credits ?? 1),
+          accountStatus: existingSt.accountStatus || "review",
+          expiresAt: Number(existingSt.expiresAt || 0),
+          trialUsed: Boolean(existingSt.trialUsed),
           lastStudyDate: todayStr,
           streakDays: Object.keys(nextDays).length,
           studyDays: nextDays
@@ -744,8 +1289,8 @@
           `أنا ${stName}\n` +
           `رقم تليفوني: ${stPhone}\n` +
           `رقم هاتف ولي أمري: ${parentPhone}\n` +
-          `اشتركت في: ${selectedPackage?.title || "الباقة"} (${priceVal} جنيه)\n` +
-          `أرجو تفعيل الاشتراك.`
+          `الاختيار: ${selectedOffer?.title || "اشتراك"} (${priceVal} جنيه)\n` +
+          `أرجو تفعيل الحساب.`
         );
         document.getElementById("finalWhatsappBtn").href = `https://wa.me/${waPhone}?text=${waMessage}`;
         closeModal("transferModal");
