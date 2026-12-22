@@ -224,7 +224,7 @@
         <button type="button" class="close-modal" data-close="contactRequiredModal">✕</button>
       </div>
       <p style="font-weight:800;margin-bottom:12px;">
-        أدخل بياناتك مرة واحدة ليتم ربطها بحسابك:
+        أدخل بياناتك ليتم ربطها بحسابك:
       </p>
       <div class="field-group">
         <label for="reqStudentName">اسم الطالب</label>
@@ -243,7 +243,7 @@
     </div>
   </div>
 
-  <!-- Pop-up الدرس (بدون عرض الأسئلة مسبقًا؛ يبدأ التطبيق بزر صريح) -->
+  <!-- Pop-up الدرس -->
   <div class="modal-backdrop" id="lessonViewerModal">
     <div class="modal-card" style="max-width:720px;">
       <div class="modal-header">
@@ -276,7 +276,7 @@
     </div>
   </div>
 
-  <!-- Pop-up تسجيل الدخول / إنشاء حساب -->
+  <!-- Pop-up تسجيل الدخول / إنشاء حساب (بدون إيميل) -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -284,24 +284,17 @@
         <button type="button" class="close-modal" data-close="authModal">✕</button>
       </div>
 
-      <div id="signupExtraFields">
-        <div class="field-group">
-          <label for="authName">اسم الطالب الكامل (مطلوب عند إنشاء حساب جديد)</label>
-          <input type="text" id="authName" placeholder="اكتب اسم الطالب" />
-        </div>
-        <div class="field-group">
-          <label for="authStudentPhone">رقم تليفون الطالب (مطلوب عند إنشاء حساب جديد)</label>
-          <input type="tel" id="authStudentPhone" placeholder="مثال: 01012345678" />
-        </div>
-        <div class="field-group">
-          <label for="authParentPhone">رقم هاتف ولي الأمر (مطلوب عند إنشاء حساب جديد)</label>
-          <input type="tel" id="authParentPhone" placeholder="مثال: 01123456789" />
-        </div>
-      </div>
-
       <div class="field-group">
-        <label for="authEmail">البريد الإلكتروني</label>
-        <input type="email" id="authEmail" placeholder="student@example.com" />
+        <label for="authName">اسم الطالب (مطلوب عند إنشاء حساب جديد)</label>
+        <input type="text" id="authName" placeholder="اكتب اسم الطالب" />
+      </div>
+      <div class="field-group">
+        <label for="authStudentPhone">رقم تليفون الطالب</label>
+        <input type="tel" id="authStudentPhone" placeholder="مثال: 01012345678" />
+      </div>
+      <div class="field-group">
+        <label for="authParentPhone">رقم هاتف ولي الأمر (مطلوب عند إنشاء حساب جديد)</label>
+        <input type="tel" id="authParentPhone" placeholder="مثال: 01123456789" />
       </div>
       <div class="field-group">
         <label for="authPassword">كلمة المرور</label>
@@ -325,13 +318,6 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue, push, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAB7E4H7C_erZcgz4MSpJkwQ7r1UeQhIRk",
@@ -345,7 +331,6 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    const auth = getAuth(app);
 
     const themeModeBtn = document.getElementById("themeModeBtn");
     const savedMode = localStorage.getItem("mr_ayman_mode");
@@ -369,13 +354,17 @@
     let allPackages = [];
     let packagesMap = {};
     let allStudents = {};
-    let currentUser = null;
     let selectedOffer = null;
     let receiptDataUrl = "";
     let receiptFileName = "";
     let pendingAfterContact = null;
     let activeQuizRunning = false;
     let quizStartTime = 0;
+
+    const normText = (v = "") => String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const normPhone = (v = "") => String(v || "").replace(/\D/g, "");
+
+    let activeAccountId = localStorage.getItem("mr_ayman_active_account_id") || "";
 
     let studentContact = {
       name: localStorage.getItem("mr_ayman_st_name") || "",
@@ -412,33 +401,39 @@
       closeModal("fullscreenQuizModal");
     };
 
-    const normText = (v = "") => String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
-    const normPhone = (v = "") => String(v || "").replace(/\D/g, "");
-
-    function isDuplicateIdentity({ name, phone, parentPhone, excludeKey = "" }) {
+    // فحص عدم تكرار رقم التليفون أو رقم ولي الأمر أو الاسم
+    function checkDuplicateFields({ name, phone, parentPhone, excludeId = "" }) {
       const nName = normText(name);
       const nPhone = normPhone(phone);
       const nParent = normPhone(parentPhone);
 
+      if (nPhone && nParent && nPhone === nParent) {
+        return "رقم تليفون الطالب ورقم ولي الأمر مينفعش يكونوا نفس الرقم.";
+      }
+
       for (const [sid, st] of Object.entries(allStudents)) {
-        if (excludeKey && sid === excludeKey) continue;
-        if (nName && normText(st.name) === nName) {
-          return "هذا الاسم مسجل بالفعل ولا يُسمح بتكراره.";
+        if (excludeId && sid === excludeId) continue;
+        const stPhone = normPhone(st.phone);
+        const stParent = normPhone(st.parentPhone);
+        const stName = normText(st.name);
+
+        if (nName && stName && stName === nName) {
+          return "الاسم ده مسجل قبل كده ومينفعش يتكرر.";
         }
-        if (nPhone && normPhone(st.phone) === nPhone) {
-          return "رقم تليفون الطالب هذا مستخدم بالفعل ولا يُسمح بتكراره.";
+        if (nPhone && ((stPhone && stPhone === nPhone) || (stParent && stParent === nPhone))) {
+          return "رقم التليفون ده مستخدم قبل كده ومينفعش يتكرر.";
         }
-        if (nParent && normPhone(st.parentPhone) === nParent) {
-          return "رقم هاتف ولي الأمر هذا مستخدم بالفعل ولا يُسمح بتكراره.";
+        if (nParent && ((stPhone && stPhone === nParent) || (stParent && stParent === nParent))) {
+          return "رقم ولي الأمر ده مستخدم قبل كده ومينفعش يتكرر.";
         }
       }
       return "";
     }
 
-    function getStudentKey(user = currentUser) {
-      if (user?.uid) return user.uid;
-      if (studentContact.phone) return "phone_" + normPhone(studentContact.phone);
-      return "guest_session";
+    function getAccountKey() {
+      if (activeAccountId) return activeAccountId;
+      if (studentContact.phone) return "st_" + normPhone(studentContact.phone);
+      return "guest_account";
     }
 
     function getAccountStatusLabel(profile) {
@@ -450,12 +445,55 @@
       return "الحساب قابل للمراجعة";
     }
 
+    const authBadgeBtn = document.getElementById("authBadgeBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const authMsg = document.getElementById("authMsg");
+
     function refreshUserStatusUI() {
       const credits = Number(currentStudentProfile.credits ?? 1);
       const label = getAccountStatusLabel(currentStudentProfile);
       document.getElementById("headerKeysCount").textContent = credits;
       document.getElementById("userKeysDisplay").textContent = credits;
       document.getElementById("headerAccountState").textContent = label;
+
+      if (activeAccountId && studentContact.name) {
+        authBadgeBtn.textContent = studentContact.name;
+        logoutBtn.style.display = "block";
+      } else if (activeAccountId && studentContact.phone) {
+        authBadgeBtn.textContent = studentContact.phone;
+        logoutBtn.style.display = "block";
+      } else {
+        authBadgeBtn.textContent = "غير مسجل دخول";
+        logoutBtn.style.display = "none";
+      }
+    }
+
+    function applyStudentRecord(accId, record) {
+      if (!record) return;
+      activeAccountId = accId;
+      localStorage.setItem("mr_ayman_active_account_id", accId);
+
+      studentContact = {
+        name: record.name || "",
+        phone: record.phone || "",
+        parentPhone: record.parentPhone || ""
+      };
+      localStorage.setItem("mr_ayman_st_name", studentContact.name);
+      localStorage.setItem("mr_ayman_st_phone", studentContact.phone);
+      localStorage.setItem("mr_ayman_parent_phone", studentContact.parentPhone);
+
+      currentStudentProfile = {
+        credits: Number(record.credits ?? 1),
+        accountStatus: record.accountStatus || "review",
+        expiresAt: Number(record.expiresAt || 0),
+        trialUsed: Boolean(record.trialUsed),
+        unlockedLessons: record.unlockedLessons || {},
+        unlockedBundles: record.unlockedBundles || {},
+        examAttempts: Array.isArray(record.examAttempts) ? record.examAttempts : [],
+        studyDays: record.studyDays || {}
+      };
+      refreshUserStatusUI();
+      renderStudentLessons();
     }
 
     function hasValidContact() {
@@ -487,185 +525,121 @@
         return;
       }
 
-      const key = getStudentKey(currentUser);
-      const dupMsg = isDuplicateIdentity({ name, phone, parentPhone, excludeKey: key });
+      const key = getAccountKey();
+      const dupMsg = checkDuplicateFields({ name, phone, parentPhone, excludeId: key });
       if (dupMsg) {
         document.getElementById("contactReqError").textContent = dupMsg;
         return;
       }
 
+      activeAccountId = key;
+      localStorage.setItem("mr_ayman_active_account_id", key);
       studentContact = { name, phone, parentPhone };
       localStorage.setItem("mr_ayman_st_name", name);
       localStorage.setItem("mr_ayman_st_phone", phone);
       localStorage.setItem("mr_ayman_parent_phone", parentPhone);
 
-      await update(ref(db, `students/${key}`), {
+      await set(ref(db, `students/${key}`), {
+        ...(allStudents[key] || {}),
         name,
         phone,
         parentPhone,
-        email: currentUser?.email || ""
+        credits: Number(currentStudentProfile.credits ?? 1),
+        accountStatus: currentStudentProfile.accountStatus || "review",
+        expiresAt: Number(currentStudentProfile.expiresAt || 0)
       }).catch(() => {});
 
+      refreshUserStatusUI();
       closeModal("contactRequiredModal");
       const fn = pendingAfterContact;
       pendingAfterContact = null;
       if (typeof fn === "function") await fn();
     };
 
-    const authBadgeBtn = document.getElementById("authBadgeBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const authMsg = document.getElementById("authMsg");
-
     const openAuth = () => {
       authMsg.textContent = "";
       document.getElementById("authName").value = studentContact.name || "";
       document.getElementById("authStudentPhone").value = studentContact.phone || "";
       document.getElementById("authParentPhone").value = studentContact.parentPhone || "";
+      document.getElementById("authPassword").value = "";
       openModal("authModal");
     };
     document.getElementById("openAuthNavBtn").onclick = openAuth;
     authBadgeBtn.onclick = openAuth;
 
-    function syncProfileFromRecord(record) {
-      if (!record) return;
-      if (record.name) studentContact.name = record.name;
-      if (record.phone) studentContact.phone = record.phone;
-      if (record.parentPhone) studentContact.parentPhone = record.parentPhone;
-
-      if (studentContact.name) localStorage.setItem("mr_ayman_st_name", studentContact.name);
-      if (studentContact.phone) localStorage.setItem("mr_ayman_st_phone", studentContact.phone);
-      if (studentContact.parentPhone) localStorage.setItem("mr_ayman_parent_phone", studentContact.parentPhone);
-
-      currentStudentProfile = {
-        credits: Number(record.credits ?? 1),
-        accountStatus: record.accountStatus || "review",
-        expiresAt: Number(record.expiresAt || 0),
-        trialUsed: Boolean(record.trialUsed),
-        unlockedLessons: record.unlockedLessons || {},
-        unlockedBundles: record.unlockedBundles || {},
-        examAttempts: Array.isArray(record.examAttempts) ? record.examAttempts : [],
-        studyDays: record.studyDays || {}
-      };
-      refreshUserStatusUI();
-      renderStudentLessons();
-    }
-
-    async function ensureStudentRecord(user) {
-      const key = getStudentKey(user);
-      const existing = allStudents[key];
-      if (!existing) {
-        const initData = {
-          name: studentContact.name || "",
-          phone: studentContact.phone || "",
-          parentPhone: studentContact.parentPhone || "",
-          email: user?.email || "",
-          credits: 1,
-          accountStatus: "review",
-          expiresAt: 0,
-          trialUsed: false,
-          unlockedLessons: {},
-          unlockedBundles: {},
-          examAttempts: [],
-          streakDays: 0,
-          studyDays: {}
-        };
-        await set(ref(db, `students/${key}`), initData).catch(() => {});
-        syncProfileFromRecord(initData);
-      } else {
-        syncProfileFromRecord(existing);
-      }
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      if (user) {
-        authBadgeBtn.textContent = user.email || "حساب طالب";
-        logoutBtn.style.display = "block";
-        await ensureStudentRecord(user);
-      } else {
-        authBadgeBtn.textContent = "غير مسجل دخول";
-        logoutBtn.style.display = "none";
-        const key = getStudentKey(null);
-        if (allStudents[key]) {
-          syncProfileFromRecord(allStudents[key]);
-        } else {
-          refreshUserStatusUI();
-        }
-      }
-    });
-
+    // تسجيل الدخول برقم التليفون + الباسورد
     document.getElementById("loginBtn").onclick = async () => {
-      authMsg.textContent = "جاري تسجيل الدخول...";
-      try {
-        const email = document.getElementById("authEmail").value.trim();
-        const password = document.getElementById("authPassword").value;
-        if (!email || !password) {
-          authMsg.textContent = "من فضلك أدخل البريد الإلكتروني وكلمة المرور.";
-          return;
-        }
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        currentUser = cred.user;
-        await ensureStudentRecord(cred.user);
-        authMsg.textContent = "تم تسجيل الدخول بنجاح.";
-        setTimeout(() => closeModal("authModal"), 300);
-      } catch (e) {
-        authMsg.textContent = "تعذّر تسجيل الدخول: " + e.message;
+      const phoneRaw = document.getElementById("authStudentPhone").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const nPhone = normPhone(phoneRaw);
+
+      if (!nPhone || !password) {
+        authMsg.textContent = "من فضلك أدخل رقم التليفون وكلمة المرور.";
+        return;
       }
+
+      const foundEntry = Object.entries(allStudents).find(([, st]) => normPhone(st.phone) === nPhone);
+      if (!foundEntry) {
+        authMsg.textContent = "لا يوجد حساب بهذا الرقم. أنشئ حسابًا جديدًا.";
+        return;
+      }
+
+      const [accId, accData] = foundEntry;
+      if (accData.password && String(accData.password) !== String(password)) {
+        authMsg.textContent = "كلمة المرور غير صحيحة.";
+        return;
+      }
+
+      applyStudentRecord(accId, accData);
+      authMsg.textContent = "تم تسجيل الدخول بنجاح.";
+      setTimeout(() => closeModal("authModal"), 300);
     };
 
+    // إنشاء حساب جديد بالاسم + رقم التليفون + رقم ولي الأمر + الباسورد
     document.getElementById("signupBtn").onclick = async () => {
       const name = document.getElementById("authName").value.trim();
       const phone = document.getElementById("authStudentPhone").value.trim();
       const parentPhone = document.getElementById("authParentPhone").value.trim();
-      const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
 
-      if (!name || !phone || !parentPhone) {
-        authMsg.textContent = "من فضلك أدخل اسم الطالب ورقم تليفونه ورقم هاتف ولي الأمر.";
+      if (!name || !phone || !parentPhone || !password) {
+        authMsg.textContent = "من فضلك أدخل الاسم ورقم التليفون ورقم ولي الأمر وكلمة المرور.";
         return;
       }
 
-      const dupMsg = isDuplicateIdentity({ name, phone, parentPhone });
+      const dupMsg = checkDuplicateFields({ name, phone, parentPhone });
       if (dupMsg) {
         authMsg.textContent = dupMsg;
         return;
       }
 
-      authMsg.textContent = "جاري إنشاء الحساب...";
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        studentContact = { name, phone, parentPhone };
-        localStorage.setItem("mr_ayman_st_name", name);
-        localStorage.setItem("mr_ayman_st_phone", phone);
-        localStorage.setItem("mr_ayman_parent_phone", parentPhone);
+      const newAccId = "st_" + normPhone(phone);
+      const newRecord = {
+        name,
+        phone: normPhone(phone),
+        parentPhone: normPhone(parentPhone),
+        password,
+        credits: 1,
+        accountStatus: "review",
+        expiresAt: 0,
+        trialUsed: false,
+        unlockedLessons: {},
+        unlockedBundles: {},
+        examAttempts: [],
+        streakDays: 0,
+        studyDays: {}
+      };
 
-        const profilePayload = {
-          name,
-          phone,
-          parentPhone,
-          email,
-          credits: 1,
-          accountStatus: "review",
-          expiresAt: 0,
-          trialUsed: false,
-          unlockedLessons: {},
-          unlockedBundles: {},
-          examAttempts: [],
-          streakDays: 0,
-          studyDays: {}
-        };
-        await set(ref(db, `students/${cred.user.uid}`), profilePayload).catch(() => {});
-        syncProfileFromRecord(profilePayload);
-
-        authMsg.textContent = "تم إنشاء الحساب بنجاح.";
-        setTimeout(() => closeModal("authModal"), 300);
-      } catch (e) {
-        authMsg.textContent = "تعذّر إنشاء الحساب: " + e.message;
-      }
+      await set(ref(db, `students/${newAccId}`), newRecord).catch(() => {});
+      applyStudentRecord(newAccId, newRecord);
+      authMsg.textContent = "تم إنشاء الحساب بنجاح.";
+      setTimeout(() => closeModal("authModal"), 300);
     };
 
-    logoutBtn.onclick = async () => {
-      await signOut(auth);
+    logoutBtn.onclick = () => {
+      activeAccountId = "";
+      localStorage.removeItem("mr_ayman_active_account_id");
+      refreshUserStatusUI();
       authMsg.textContent = "تم تسجيل الخروج.";
     };
 
@@ -890,7 +864,10 @@
     document.getElementById("chooseKeysBox").onclick = () => renderOfferCategory("keys");
 
     async function grantFreeOffer(offer) {
-      const key = getStudentKey(currentUser);
+      const key = getAccountKey();
+      activeAccountId = key;
+      localStorage.setItem("mr_ayman_active_account_id", key);
+
       const isKeys = (offer.kind || "bundle") === "keys";
       const addKeys = isKeys ? Math.max(1, Number(offer.keysCount || 1)) : 0;
       const nextBundles = { ...(currentStudentProfile.unlockedBundles || {}) };
@@ -922,9 +899,19 @@
 
     onValue(ref(db, "students"), (snap) => {
       allStudents = snap.val() || {};
-      const key = getStudentKey(currentUser);
-      if (allStudents[key]) {
-        syncProfileFromRecord(allStudents[key]);
+      if (activeAccountId && allStudents[activeAccountId]) {
+        applyStudentRecord(activeAccountId, allStudents[activeAccountId]);
+      } else if (studentContact.phone) {
+        const match = Object.entries(allStudents).find(
+          ([, st]) => normPhone(st.phone) === normPhone(studentContact.phone)
+        );
+        if (match) {
+          applyStudentRecord(match[0], match[1]);
+        } else {
+          refreshUserStatusUI();
+        }
+      } else {
+        refreshUserStatusUI();
       }
     });
 
@@ -954,7 +941,10 @@
         return;
       }
 
-      const key = getStudentKey(currentUser);
+      const key = getAccountKey();
+      activeAccountId = key;
+      localStorage.setItem("mr_ayman_active_account_id", key);
+
       const todayStr = new Date().toISOString().slice(0, 10);
       const nextDays = { ...(currentStudentProfile.studyDays || {}), [todayStr]: true };
       const accessDays = Math.max(1, Number(lesson.accessDays || 7));
@@ -981,10 +971,10 @@
       }
 
       const updatedProfile = {
+        ...(allStudents[key] || {}),
         name: studentContact.name,
         phone: studentContact.phone,
         parentPhone: studentContact.parentPhone,
-        email: currentUser?.email || "",
         credits,
         accountStatus: currentStudentProfile.accountStatus || "review",
         expiresAt: Number(currentStudentProfile.expiresAt || 0),
@@ -999,7 +989,7 @@
       };
 
       await set(ref(db, `students/${key}`), updatedProfile).catch(() => {});
-      syncProfileFromRecord(updatedProfile);
+      applyStudentRecord(key, updatedProfile);
 
       const expTime = unlockedLessons[lesson.id]?.expiresAt || (Date.now() + accessDays * 86400000);
       renderLessonModal(lesson, expTime, hasBundleAccess);
@@ -1126,7 +1116,7 @@
         const aiBox = document.getElementById("aiFeedbackBox");
         if (aiBox) aiBox.textContent = analysis;
 
-        const key = getStudentKey(currentUser);
+        const key = getAccountKey();
         const nextAttempts = [
           ...(currentStudentProfile.examAttempts || []),
           {
@@ -1248,13 +1238,15 @@
         return;
       }
 
-      const key = getStudentKey(currentUser);
-      const dupMsg = isDuplicateIdentity({ name: stName, phone: stPhone, parentPhone, excludeKey: key });
+      const key = getAccountKey();
+      const dupMsg = checkDuplicateFields({ name: stName, phone: stPhone, parentPhone, excludeId: key });
       if (dupMsg) {
         document.getElementById("step1Error").textContent = dupMsg;
         return;
       }
 
+      activeAccountId = key;
+      localStorage.setItem("mr_ayman_active_account_id", key);
       studentContact = { name: stName, phone: stPhone, parentPhone };
       localStorage.setItem("mr_ayman_st_name", stName);
       localStorage.setItem("mr_ayman_st_phone", stPhone);
@@ -1295,13 +1287,13 @@
       const priceVal = Number(selectedOffer?.price) || 0;
       const isKeys = (selectedOffer?.kind || "bundle") === "keys";
       const keysCount = isKeys ? Math.max(1, Number(selectedOffer?.keysCount || 1)) : 0;
+      const studentKey = getAccountKey();
 
       const orderData = {
         studentName: stName,
         studentPhone: stPhone,
         parentPhone,
-        userEmail: currentUser?.email || "زائر",
-        studentKey: getStudentKey(currentUser),
+        studentKey,
         offerId: selectedOffer?.id || "",
         offerKind: selectedOffer?.kind || "bundle",
         packageTitle: selectedOffer?.title || "",
@@ -1315,16 +1307,14 @@
 
       try {
         await set(push(ref(db, "orders")), orderData);
-        const studentKey = getStudentKey(currentUser);
         const todayStr = new Date().toISOString().slice(0, 10);
         const existingSt = allStudents[studentKey] || {};
         const nextDays = { ...(existingSt.studyDays || {}), [todayStr]: true };
         await set(ref(db, `students/${studentKey}`), {
           ...existingSt,
           name: stName,
-          phone: stPhone,
-          parentPhone,
-          email: currentUser?.email || existingSt.email || "",
+          phone: normPhone(stPhone),
+          parentPhone: normPhone(parentPhone),
           credits: Number(existingSt.credits ?? 1),
           accountStatus: existingSt.accountStatus || "review",
           expiresAt: Number(existingSt.expiresAt || 0),
