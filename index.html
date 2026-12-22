@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة أيمن أبو سديرة | MR. AYMAN</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- خط المسار المتحرك مع السكرول -->
+  <svg class="scroll-journey-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path class="journey-path" d="M 4,0 L 4,26 L 96,26 L 96,64 L 4,64 L 4,100" />
+    <path id="journeyActive" class="journey-path-active" d="M 4,0 L 4,26 L 96,26 L 96,64 L 4,64 L 4,100" />
+  </svg>
+
+  <!-- الشريط العلوي -->
+  <header class="floating-nav">
+    <a href="#top" class="nav-logo">MR. AYMAN</a>
+
+    <nav class="nav-pill">
+      <a href="#top">الرئيسية</a>
+      <a href="#lessons">الباقات والدروس</a>
+      <button type="button" id="openAuthNavBtn">دخول / حساب</button>
+      <a href="index.html" onclick="event.preventDefault(); document.getElementById('adminLinkNote').scrollIntoView({behavior:'smooth'});">الإدارة</a>
+    </nav>
+
+    <button type="button" class="auth-status-btn" id="authBadgeBtn">غير مسجل دخول</button>
+  </header>
+
+  <!-- الواجهة الرئيسية -->
+  <section id="top" class="hero">
+    <div class="hero-main">
+      <div>
+        <h1 class="hero-title">
+          منصة
+          <span id="platformTitle">أيمن أبو سديرة</span>
+        </h1>
+        <p class="hero-sub">
+          اختر الباقة أو الدرس المناسب لمرحلتك، واعرف عدد الدروس والمدة والسعر، ثم اشترك وحوّل عبر إنستا باي بخطوات واضحة.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="#lessons" class="btn-brutal">تصفح الباقات والدروس</a>
+          <button type="button" class="btn-brutal outline" id="heroAuthBtn">تسجيل الدخول / إنشاء حساب</button>
+        </div>
+      </div>
+
+      <div class="hero-image-box">
+        <img src="137254.png" alt="مستر أيمن أبو سديرة" />
+      </div>
+    </div>
+
+    <div class="hero-meta">
+      <div class="hero-meta-left">
+        مصر • تعليم أونلاين<br />
+        <span id="platformSubtitle">بوابة الطالب التعليمية</span>
+      </div>
+
+      <a href="#lessons" class="scroll-indicator" aria-label="انزل للأسفل">
+        <svg class="scroll-ring-svg" viewBox="0 0 116 116">
+          <defs>
+            <path id="circlePath" d="M 58, 58 m -42, 0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0" />
+          </defs>
+          <text>
+            <textPath href="#circlePath" startOffset="0%">
+              انزل للأسفل • انزل للأسفل • انزل للأسفل •
+            </textPath>
+          </text>
+        </svg>
+        <svg class="scroll-arrow-center" viewBox="0 0 24 24">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <polyline points="19 12 12 19 5 12"></polyline>
+        </svg>
+      </a>
+
+      <div class="hero-meta-right">
+        المرحلة الابتدائية • الإعدادية • الثانوية<br />
+        تفاصيل الباقة • المدة • السعر • التحويل
+      </div>
+    </div>
+  </section>
+
+  <!-- الشريط المتحرك المائل -->
+  <section class="marquee-section" aria-hidden="true">
+    <div class="marquee-track marquee-row-1">
+      <span class="marquee-item">منصة أيمن أبو سديرة •</span>
+      <span class="marquee-item">اختر باقتك واشترك الآن •</span>
+      <span class="marquee-item">منصة أيمن أبو سديرة •</span>
+      <span class="marquee-item">اختر باقتك واشترك الآن •</span>
+    </div>
+    <div class="marquee-track marquee-row-2">
+      <span class="marquee-item">عدد الدروس • المدة • السعر •</span>
+      <span class="marquee-item">تحويل إنستا باي وتأكيد فوري •</span>
+      <span class="marquee-item">عدد الدروس • المدة • السعر •</span>
+      <span class="marquee-item">تحويل إنستا باي وتأكيد فوري •</span>
+    </div>
+  </section>
+
+  <!-- الباقات والدروس -->
+  <section id="lessons" class="lessons-section">
+    <div class="lessons-wrap">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">الباقات والدروس المتاحة</h2>
+          <p style="color:#DDD6FE; font-weight:700;">
+            الباقات والـدروس النشطة: <span id="activeCount">0</span>
+          </p>
+        </div>
+
+        <select id="gradeFilter" class="filter-select">
+          <option value="ALL">كل المراحل والسنوات</option>
+        </select>
+      </div>
+
+      <div id="lessonList" class="lesson-list">
+        <div class="lesson-row">
+          <span class="lesson-index">00</span>
+          <div>
+            <div class="lesson-title">جاري تحميل الباقات...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pop-up 1: بيانات الطالب ورقم ولي الأمر -->
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">بيانات الاشتراك</h3>
+        <button type="button" class="close-modal" data-close="studentModal">✕</button>
+      </div>
+
+      <div class="summary-box" id="selectedPackageSummary"></div>
+
+      <div class="field-group">
+        <label for="stName">اسم الطالب</label>
+        <input type="text" id="stName" placeholder="اكتب اسمك الكامل" />
+      </div>
+      <div class="field-group">
+        <label for="stPhone">رقم تليفون الطالب</label>
+        <input type="tel" id="stPhone" placeholder="مثال: 01012345678" />
+      </div>
+      <div class="field-group">
+        <label for="parentPhone">رقم هاتف ولي الأمر (الأب أو الأم)</label>
+        <input type="tel" id="parentPhone" placeholder="مثال: 01123456789" />
+      </div>
+
+      <button type="button" class="btn-brutal" id="nextToTransferBtn" style="width:100%;">
+        التالي ←
+      </button>
+      <p id="step1Error" style="color:#DC2626; font-weight:800; margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <!-- Pop-up 2: بيانات التحويل ورفع الإيصال وتسليم الطلب -->
+  <div class="modal-backdrop" id="transferModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">تحويل المبلغ ورفع الإيصال</h3>
+        <button type="button" class="close-modal" data-close="transferModal">✕</button>
+      </div>
+
+      <div class="transfer-box">
+        <div>المبلغ المطلوب تحويله: <span id="transferAmount">0 ج.م</span></div>
+        <div>رقم / حساب التحويل: <span id="transferNumber">غير محدد بعد</span></div>
+        <div>اسم المستفيد: <span id="transferOwner">أستاذ أيمن أبو سديرة</span></div>
+      </div>
+
+      <div class="field-group">
+        <label for="receiptInput">ارفع صورة إيصال التحويل</label>
+        <input type="file" id="receiptInput" accept="image/*" />
+      </div>
+
+      <div id="receiptPreviewWrap" style="margin-bottom:14px; display:none;">
+        <img id="receiptPreviewImg" alt="معاينة الإيصال" style="max-width:100%; max-height:180px; border:2px solid #000;" />
+      </div>
+
+      <button type="button" class="btn-brutal" id="submitOrderBtn" style="width:100%;">
+        تسليم الطلب
+      </button>
+      <p id="step2Status" style="color:#4C1D95; font-weight:800; margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <!-- Pop-up 3: تأكيد الاشتراك وفتح واتساب -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">تأكيد الاشتراك</h3>
+        <button type="button" class="close-modal" data-close="confirmModal">✕</button>
+      </div>
+
+      <p style="font-weight:800; margin-bottom:16px;">
+        تم تسجيل طلبك في لوحة الإدارة. للتأكيد على الاشتراك يرجى الضغط على هذا الزر لإرسال تفاصيلك وتفعيل الاشتراك:
+      </p>
+
+      <a id="finalWhatsappBtn" href="#" target="_blank" class="btn-brutal" style="width:100%;">
+        تأكيد الاشتراك وإرسال الرسالة ←
+      </a>
+    </div>
+  </div>
+
+  <!-- Pop-up تسجيل الدخول / إنشاء حساب (Firebase Auth) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">تسجيل الدخول / إنشاء حساب</h3>
+        <button type="button" class="close-modal" data-close="authModal">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label for="authEmail">البريد الإلكتروني</label>
+        <input type="email" id="authEmail" placeholder="student@example.com" />
+      </div>
+      <div class="field-group">
+        <label for="authPassword">كلمة المرور (6 أحرف فأكثر)</label>
+        <input type="password" id="authPassword" placeholder="********" />
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn-brutal" id="loginBtn" style="flex:1;">تسجيل الدخول</button>
+        <button type="button" class="btn-brutal purple-btn" id="signupBtn" style="flex:1;">إنشاء حساب جديد</button>
+      </div>
+      <button type="button" class="btn-brutal outline" id="logoutBtn" style="width:100%; margin-top:10px; display:none;">
+        تسجيل الخروج
+      </button>
+      <p id="authMsg" style="margin-top:10px; font-weight:800; color:#4C1D95;"></p>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="adminLinkNote">
+    <div>© 2026 <span id="footerName">منصة أيمن أبو سديرة</span></div>
+    <div>ملف لوحة الإدارة المخصص للباك إند محفوظ منفصلًا في كود الباك إند</div>
+  </footer>
+
+  <!-- حركة خط السكرول -->
+  <script>
+    const journeyActive = document.getElementById("journeyActive");
+    const totalLength = journeyActive.getTotalLength();
+    journeyActive.style.strokeDasharray = totalLength;
+    journeyActive.style.strokeDashoffset = totalLength;
+
+    function updateJourneyLine() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+      journeyActive.style.strokeDashoffset = totalLength * (1 - pct);
+    }
+
+    window.addEventListener("scroll", updateJourneyLine, { passive: true });
+    window.addEventListener("resize", updateJourneyLine);
+    updateJourneyLine();
+  </script>
+
+  <!-- Firebase Auth + Realtime Database -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAB7E4H7C_erZcgz4MSpJkwQ7r1UeQhIRk",
+      authDomain: "mr-ayman-b6d05.firebaseapp.com",
+      databaseURL: "https://mr-ayman-b6d05-default-rtdb.asia-southeast1.firebasedatabase.app/",
+      projectId: "mr-ayman-b6d05",
+      storageBucket: "mr-ayman-b6d05.firebasestorage.app",
+      messagingSenderId: "221370185128",
+      appId: "1:221370185128:web:c9d785f2d9a080426dd99d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+
+    let waPhone = "201143200302";
+    let instaNumber = "غير محدد بعد";
+    let instaOwner = "أستاذ أيمن أبو سديرة";
+    let allLessons = [];
+    let selectedPackage = null;
+    let receiptDataUrl = "";
+    let receiptFileName = "";
+    let currentUserEmail = "";
+
+    const openModal = (id) => document.getElementById(id).classList.add("open");
+    const closeModal = (id) => document.getElementById(id).classList.remove("open");
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.onclick = () => closeModal(btn.dataset.close);
+    });
+
+    // Authentication
+    const authBadgeBtn = document.getElementById("authBadgeBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const authMsg = document.getElementById("authMsg");
+
+    const openAuth = () => {
+      authMsg.textContent = "";
+      openModal("authModal");
+    };
+    document.getElementById("openAuthNavBtn").onclick = openAuth;
+    document.getElementById("heroAuthBtn").onclick = openAuth;
+    authBadgeBtn.onclick = openAuth;
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUserEmail = user.email || "";
+        authBadgeBtn.textContent = currentUserEmail;
+        logoutBtn.style.display = "block";
+      } else {
+        currentUserEmail = "";
+        authBadgeBtn.textContent = "غير مسجل دخول";
+        logoutBtn.style.display = "none";
+      }
+    });
+
+    document.getElementById("loginBtn").onclick = async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        authMsg.textContent = "تم تسجيل الدخول بنجاح.";
+        setTimeout(() => closeModal("authModal"), 500);
+      } catch (e) {
+        authMsg.textContent = "تعذّر تسجيل الدخول: " + e.message;
+      }
+    };
+
+    document.getElementById("signupBtn").onclick = async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        authMsg.textContent = "تم إنشاء الحساب وتسجيل الدخول بنجاح.";
+        setTimeout(() => closeModal("authModal"), 500);
+      } catch (e) {
+        authMsg.textContent = "تعذّر إنشاء الحساب: " + e.message;
+      }
+    };
+
+    logoutBtn.onclick = async () => {
+      await signOut(auth);
+      authMsg.textContent = "تم تسجيل الخروج.";
+    };
+
+    // إعدادات المنصة من قاعدة البيانات
+    onValue(ref(db, "settings"), (snap) => {
+      const s = snap.val() || {};
+      const name = s.platformName || "منصة أيمن أبو سديرة";
+      document.getElementById("platformTitle").textContent = name.replace("منصة ", "");
+      document.getElementById("footerName").textContent = name;
+      if (s.subtitle) document.getElementById("platformSubtitle").textContent = s.subtitle;
+      instaNumber = s.instapayNumber || "غير محدد بعد";
+      instaOwner = s.instapayName || "أستاذ أيمن أبو سديرة";
+      waPhone = String(s.whatsappPhone || "201143200302").replace(/\D/g, "") || "201143200302";
+    });
+
+    // عرض الباقات والدروس
+    const lessonList = document.getElementById("lessonList");
+    const gradeFilter = document.getElementById("gradeFilter");
+    const activeCount = document.getElementById("activeCount");
+
+    function renderLessons() {
+      const selected = gradeFilter.value;
+      const activeLessons = allLessons.filter((l) => l.active !== false);
+      activeCount.textContent = activeLessons.length;
+
+      const filtered = activeLessons.filter((l) => selected === "ALL" || l.grade === selected);
+
+      if (!filtered.length) {
+        lessonList.innerHTML = `
+          <div class="lesson-row">
+            <span class="lesson-index">01</span>
+            <div>
+              <div class="lesson-title">لا توجد باقات متاحة حاليًا</div>
+              <div class="lesson-meta-desc">يمكن إضافة الباقات والدروس من لوحة الإدارة.</div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      lessonList.innerHTML = filtered.map((pkg, idx) => {
+        const num = String(idx + 1).padStart(2, "0");
+        const priceVal = Number(pkg.price) || 0;
+        const priceLabel = priceVal > 0 ? `${priceVal} جنيه` : "مجاني";
+        const lessonsCount = Number(pkg.lessonsCount) || 1;
+        const durationText = pkg.duration || "حسب مدة الدرس";
+
+        return `
+          <div class="lesson-row">
+            <span class="lesson-index">${num}</span>
+            <div>
+              <div class="lesson-title">${pkg.title || "باقة بدون عنوان"}</div>
+              <div class="lesson-meta-desc">
+                مكونة من: ${lessonsCount} درس • المدة: ${durationText}
+              </div>
+              <div class="lesson-tags">
+                <span class="tag price">التكلفة: ${priceLabel}</span>
+                <span class="tag">${pkg.grade || "عام"}</span>
+                <span class="tag">${lessonsCount} درس</span>
+                <span class="tag">${durationText}</span>
+              </div>
+            </div>
+            <button type="button" class="btn-brutal purple-btn" data-sub="${pkg.id}">
+              اشتراك
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      lessonList.querySelectorAll("[data-sub]").forEach((btn) => {
+        btn.onclick = () => {
+          const pkg = activeLessons.find((l) => l.id === btn.dataset.sub);
+          if (!pkg) return;
+          selectedPackage = pkg;
+          const priceVal = Number(pkg.price) || 0;
+          const lessonsCount = Number(pkg.lessonsCount) || 1;
+          const durationText = pkg.duration || "حسب مدة الدرس";
+
+          document.getElementById("selectedPackageSummary").innerHTML = `
+            <div>الباقة: <strong>${pkg.title}</strong></div>
+            <div>التفاصيل: مكونة من <strong>${lessonsCount}</strong> درس • المدة: <strong>${durationText}</strong></div>
+            <div>التكلفة: <strong>${priceVal > 0 ? `${priceVal} جنيه` : "مجاني"}</strong></div>
+          `;
+          document.getElementById("step1Error").textContent = "";
+          openModal("studentModal");
+        };
+      });
+    }
+
+    onValue(ref(db, "lessons"), (snap) => {
+      const data = snap.val() || {};
+      allLessons = Object.entries(data).map(([id, item]) => ({ id, ...item }));
+
+      const grades = [...new Set(allLessons.filter((l) => l.active !== false && l.grade).map((l) => l.grade))];
+      const current = gradeFilter.value;
+      gradeFilter.innerHTML = `<option value="ALL">كل المراحل والسنوات</option>` + grades.map((g) => `<option value="${g}">${g}</option>`).join("");
+      if ([...gradeFilter.options].some((o) => o.value === current)) gradeFilter.value = current;
+
+      renderLessons();
+    });
+
+    gradeFilter.onchange = renderLessons;
+
+    // الانتقال من Pop-up البيانات إلى Pop-up التحويل
+    document.getElementById("nextToTransferBtn").onclick = () => {
+      const stName = document.getElementById("stName").value.trim();
+      const stPhone = document.getElementById("stPhone").value.trim();
+      const parentPhone = document.getElementById("parentPhone").value.trim();
+
+      if (!stName || !stPhone || !parentPhone) {
+        document.getElementById("step1Error").textContent = "من فضلك اكتب اسم الطالب ورقم تليفونه ورقم هاتف ولي الأمر.";
+        return;
+      }
+
+      const priceVal = Number(selectedPackage?.price) || 0;
+      document.getElementById("transferAmount").textContent = priceVal > 0 ? `${priceVal} جنيه` : "مجاني";
+      document.getElementById("transferNumber").textContent = instaNumber;
+      document.getElementById("transferOwner").textContent = instaOwner;
+      document.getElementById("step2Status").textContent = "";
+      receiptDataUrl = "";
+      receiptFileName = "";
+      document.getElementById("receiptInput").value = "";
+      document.getElementById("receiptPreviewWrap").style.display = "none";
+
+      closeModal("studentModal");
+      openModal("transferModal");
+    };
+
+    // معاينة صورة الإيصال
+    document.getElementById("receiptInput").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      receiptFileName = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        receiptDataUrl = String(reader.result || "");
+        const img = document.getElementById("receiptPreviewImg");
+        img.src = receiptDataUrl;
+        document.getElementById("receiptPreviewWrap").style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // تسليم الطلب: حفظ في Firebase ثم فتح Pop-up التأكيد مع رسالة واتساب جاهزة
+    document.getElementById("submitOrderBtn").onclick = async () => {
+      const stName = document.getElementById("stName").value.trim();
+      const stPhone = document.getElementById("stPhone").value.trim();
+      const parentPhone = document.getElementById("parentPhone").value.trim();
+      const priceVal = Number(selectedPackage?.price) || 0;
+
+      const orderData = {
+        studentName: stName,
+        studentPhone: stPhone,
+        parentPhone,
+        userEmail: currentUserEmail || "زائر",
+        packageId: selectedPackage?.id || "",
+        packageTitle: selectedPackage?.title || "",
+        lessonsCount: Number(selectedPackage?.lessonsCount) || 1,
+        duration: selectedPackage?.duration || "",
+        price: priceVal,
+        receiptFileName,
+        receiptDataUrl,
+        status: "بانتظار الموافقة",
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        await set(push(ref(db, "orders")), orderData);
+
+        const waMessage = encodeURIComponent(
+          `مرحباً أستاذ أيمن أبو سديرة،\n` +
+          `أنا ${stName}\n` +
+          `رقم تليفوني: ${stPhone}\n` +
+          `رقم هاتف ولي أمري: ${parentPhone}\n` +
+          `اشتركت في: ${selectedPackage?.title || "الباقة"} (${priceVal} جنيه)\n` +
+          `أرجو تفعيل الاشتراك.`
+        );
+
+        document.getElementById("finalWhatsappBtn").href = `https://wa.me/${waPhone}?text=${waMessage}`;
+        closeModal("transferModal");
+        openModal("confirmModal");
+      } catch (err) {
+        document.getElementById("step2Status").textContent = "تعذّر تسليم الطلب حاليًا. تأكد من فتح الصفحة عبر سيرفر محلي وإعدادات قاعدة البيانات.";
+      }
+    };
+  </script>
+</body>
+</html>
