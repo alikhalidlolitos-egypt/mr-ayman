@@ -50,7 +50,7 @@
       <div class="teacher-orbit-wrap" aria-label="صورة أستاذ أيمن أبو سديرة">
         <div class="teacher-orbit-ring"></div>
         <div class="teacher-circle-frame">
-          <img id="teacherAvatarImg" src="137254.png.jpeg" alt="مستر أيمن أبو سديرة" />
+          <img id="teacherAvatarImg" src="137254.png" alt="مستر أيمن أبو سديرة" />
         </div>
       </div>
     </div>
@@ -284,18 +284,21 @@
         <button type="button" class="close-modal" data-close="authModal">✕</button>
       </div>
 
-      <div class="field-group">
-        <label for="authName">اسم الطالب الكامل (مطلوب عند إنشاء حساب جديد)</label>
-        <input type="text" id="authName" placeholder="اكتب اسم الطالب" />
+      <div id="signupExtraFields">
+        <div class="field-group">
+          <label for="authName">اسم الطالب الكامل (مطلوب عند إنشاء حساب جديد)</label>
+          <input type="text" id="authName" placeholder="اكتب اسم الطالب" />
+        </div>
+        <div class="field-group">
+          <label for="authStudentPhone">رقم تليفون الطالب (مطلوب عند إنشاء حساب جديد)</label>
+          <input type="tel" id="authStudentPhone" placeholder="مثال: 01012345678" />
+        </div>
+        <div class="field-group">
+          <label for="authParentPhone">رقم هاتف ولي الأمر (مطلوب عند إنشاء حساب جديد)</label>
+          <input type="tel" id="authParentPhone" placeholder="مثال: 01123456789" />
+        </div>
       </div>
-      <div class="field-group">
-        <label for="authStudentPhone">رقم تليفون الطالب (مطلوب عند إنشاء حساب جديد)</label>
-        <input type="tel" id="authStudentPhone" placeholder="مثال: 01012345678" />
-      </div>
-      <div class="field-group">
-        <label for="authParentPhone">رقم هاتف ولي الأمر (مطلوب عند إنشاء حساب جديد)</label>
-        <input type="tel" id="authParentPhone" placeholder="مثال: 01123456789" />
-      </div>
+
       <div class="field-group">
         <label for="authEmail">البريد الإلكتروني</label>
         <input type="email" id="authEmail" placeholder="student@example.com" />
@@ -360,7 +363,7 @@
     let waPhone = "201143200302";
     let instaNumber = "غير محدد بعد";
     let instaOwner = "أستاذ أيمن أبو سديرة";
-    let geminiApiKey = "AQ.Ab8RN6JITjiH1SaSdoZ07fSn4WnT4Yg-FCdP816RkEQ0Co0RHQ";[cite: 1]
+    let geminiApiKey = "";
 
     let allLessons = [];
     let allPackages = [];
@@ -382,7 +385,7 @@
 
     let currentStudentProfile = {
       credits: 1,
-      accountStatus: "review", // review | approved | rejected | locked
+      accountStatus: "review",
       expiresAt: 0,
       trialUsed: false,
       unlockedLessons: {},
@@ -397,6 +400,8 @@
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.onclick = () => closeModal(btn.dataset.close);
     });
+
+    document.getElementById("closeLessonViewerBtn").onclick = () => closeModal("lessonViewerModal");
 
     document.getElementById("closeFullscreenQuizBtn").onclick = () => {
       if (activeQuizRunning) {
@@ -430,7 +435,7 @@
       return "";
     }
 
-    function getStudentKey(user) {
+    function getStudentKey(user = currentUser) {
       if (user?.uid) return user.uid;
       if (studentContact.phone) return "phone_" + normPhone(studentContact.phone);
       return "guest_session";
@@ -454,10 +459,11 @@
     }
 
     function hasValidContact() {
-      const hasName = Boolean(studentContact.name && studentContact.name.trim());
-      const hasPhone = Boolean(studentContact.phone && studentContact.phone.trim());
-      const hasParent = Boolean(studentContact.parentPhone && studentContact.parentPhone.trim());
-      return hasName && hasPhone && hasParent;
+      return Boolean(
+        studentContact.name && studentContact.name.trim() &&
+        studentContact.phone && studentContact.phone.trim() &&
+        studentContact.parentPhone && studentContact.parentPhone.trim()
+      );
     }
 
     function openContactModal(afterAction = null) {
@@ -563,7 +569,7 @@
           streakDays: 0,
           studyDays: {}
         };
-        await set(ref(db, `students/${key}`), initData);
+        await set(ref(db, `students/${key}`), initData).catch(() => {});
         syncProfileFromRecord(initData);
       } else {
         syncProfileFromRecord(existing);
@@ -575,7 +581,7 @@
       if (user) {
         authBadgeBtn.textContent = user.email || "حساب طالب";
         logoutBtn.style.display = "block";
-        await ensureStudentRecord(user).catch(() => {});
+        await ensureStudentRecord(user);
       } else {
         authBadgeBtn.textContent = "غير مسجل دخول";
         logoutBtn.style.display = "none";
@@ -589,12 +595,19 @@
     });
 
     document.getElementById("loginBtn").onclick = async () => {
+      authMsg.textContent = "جاري تسجيل الدخول...";
       try {
         const email = document.getElementById("authEmail").value.trim();
         const password = document.getElementById("authPassword").value;
-        await signInWithEmailAndPassword(auth, email, password);
+        if (!email || !password) {
+          authMsg.textContent = "من فضلك أدخل البريد الإلكتروني وكلمة المرور.";
+          return;
+        }
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        currentUser = cred.user;
+        await ensureStudentRecord(cred.user);
         authMsg.textContent = "تم تسجيل الدخول بنجاح.";
-        setTimeout(() => closeModal("authModal"), 400);
+        setTimeout(() => closeModal("authModal"), 300);
       } catch (e) {
         authMsg.textContent = "تعذّر تسجيل الدخول: " + e.message;
       }
@@ -618,6 +631,7 @@
         return;
       }
 
+      authMsg.textContent = "جاري إنشاء الحساب...";
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, password);
         studentContact = { name, phone, parentPhone };
@@ -625,7 +639,7 @@
         localStorage.setItem("mr_ayman_st_phone", phone);
         localStorage.setItem("mr_ayman_parent_phone", parentPhone);
 
-        await set(ref(db, `students/${cred.user.uid}`), {
+        const profilePayload = {
           name,
           phone,
           parentPhone,
@@ -639,10 +653,12 @@
           examAttempts: [],
           streakDays: 0,
           studyDays: {}
-        });
+        };
+        await set(ref(db, `students/${cred.user.uid}`), profilePayload).catch(() => {});
+        syncProfileFromRecord(profilePayload);
 
         authMsg.textContent = "تم إنشاء الحساب بنجاح.";
-        setTimeout(() => closeModal("authModal"), 400);
+        setTimeout(() => closeModal("authModal"), 300);
       } catch (e) {
         authMsg.textContent = "تعذّر إنشاء الحساب: " + e.message;
       }
@@ -769,7 +785,7 @@
       if (s.teacherImageUrl) {
         document.getElementById("teacherAvatarImg").src = s.teacherImageUrl;
       }
-      if (s.geminiApiKey) geminiApiKey = s.geminiApiKey.trim();
+      if (s.geminiApiKey) geminiApiKey = String(s.geminiApiKey).trim();
       instaNumber = s.instapayNumber || "غير محدد بعد";
       instaOwner = s.instapayName || "أستاذ أيمن أبو سديرة";
       waPhone = String(s.whatsappPhone || "201143200302").replace(/\D/g, "") || "201143200302";
@@ -880,13 +896,19 @@
       const nextBundles = { ...(currentStudentProfile.unlockedBundles || {}) };
       if (!isKeys) nextBundles[offer.id] = true;
 
+      const nextCredits = Number(currentStudentProfile.credits ?? 1) + addKeys;
       await update(ref(db, `students/${key}`), {
         name: studentContact.name,
         phone: studentContact.phone,
         parentPhone: studentContact.parentPhone,
-        credits: Number(currentStudentProfile.credits ?? 1) + addKeys,
+        credits: nextCredits,
         unlockedBundles: nextBundles
-      });
+      }).catch(() => {});
+
+      currentStudentProfile.credits = nextCredits;
+      currentStudentProfile.unlockedBundles = nextBundles;
+      refreshUserStatusUI();
+      renderStudentLessons();
       closeModal("subscriptionsModal");
       alert("تمت الإضافة إلى حسابك.");
     }
@@ -944,27 +966,18 @@
       let unlockedLessons = { ...(currentStudentProfile.unlockedLessons || {}) };
 
       if (!alreadyUnlocked && !hasBundleAccess) {
-        if (!trialUsed && credits >= 1) {
-          credits = Math.max(0, credits - 1);
-          trialUsed = true;
-          unlockedLessons[lesson.id] = {
-            unlockedAt: Date.now(),
-            expiresAt: Date.now() + accessDays * 86400000,
-            viaKey: true
-          };
-        } else {
-          if (credits < 1) {
-            alert("لا يوجد لديك مفاتيح كافية في الحساب. افتح الاشتراكات لاختيار مفاتيح.");
-            openSubscriptionsModal();
-            return;
-          }
-          credits = Math.max(0, credits - 1);
-          unlockedLessons[lesson.id] = {
-            unlockedAt: Date.now(),
-            expiresAt: Date.now() + accessDays * 86400000,
-            viaKey: true
-          };
+        if (credits < 1) {
+          alert("لا يوجد لديك مفاتيح كافية في الحساب. افتح الاشتراكات لاختيار مفاتيح.");
+          openSubscriptionsModal();
+          return;
         }
+        credits = Math.max(0, credits - 1);
+        trialUsed = true;
+        unlockedLessons[lesson.id] = {
+          unlockedAt: Date.now(),
+          expiresAt: Date.now() + accessDays * 86400000,
+          viaKey: true
+        };
       }
 
       const updatedProfile = {
@@ -985,7 +998,7 @@
         studyDays: nextDays
       };
 
-      await set(ref(db, `students/${key}`), updatedProfile);
+      await set(ref(db, `students/${key}`), updatedProfile).catch(() => {});
       syncProfileFromRecord(updatedProfile);
 
       const expTime = unlockedLessons[lesson.id]?.expiresAt || (Date.now() + accessDays * 86400000);
@@ -1004,24 +1017,28 @@
 
     async function sendPromptToGemini(promptText) {
       if (!geminiApiKey) {
-        return "لم يتم ضبط مفتاح Gemini API Key.";
+        return "لم يتم ضبط مفتاح Gemini API Key في لوحة التحكم.";
       }
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }]
-          })
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }]
+            })
+          }
+        );
+        if (!res.ok) {
+          return "تعذّر الاتصال بخدمة Gemini حاليًا.";
         }
-      );
-      if (!res.ok) {
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        return text.trim() || "لم يرد تحليل إضافي.";
+      } catch (_) {
         return "تعذّر الاتصال بخدمة Gemini حاليًا.";
       }
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      return text.trim() || "لم يرد تحليل إضافي.";
     }
 
     function openFullscreenQuiz(lesson, mcqList) {
